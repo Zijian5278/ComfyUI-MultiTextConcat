@@ -7,7 +7,9 @@ Mud Boots Prompt - 踩泥玩耍图提示词生成器
 
 固定骨架(按需求写死):
   - 女角色必须穿过膝长靴或过膝雨靴,两句基句二选一,颜色插在 thigh-high 前面
-  - 靴子句式固定为 tall + thigh-high + 从大腿到脚趾连续 + HUNTER 标签(雨靴)
+  - 靴子配置和句式参考 靴子手套提示词生成器:同一套材质库(真皮/绒面/橡胶/闪亮漆皮/乳胶/PVC),
+    材质词直接贴在靴子前面,并附带该材质独有的表面质感描述
+  - 过膝雨靴带 HUNTER 品牌字和 wet-look sheen
   - 踩泥动作里再提一次 tall thigh-high boots,提高靴子占比
   - 人数 1~3 或随机,多人时按 first/second/third girl 分点描述
   - 可选 full-finger latex elbow gloves
@@ -18,26 +20,15 @@ Mud Boots Prompt - 踩泥玩耍图提示词生成器
 
 import random
 
+from .boot_materials import MATERIALS, RANDOM_MATERIALS
+
 
 # ============================================================
 # 提示词素材
 # ============================================================
 
-# 靴子基句。{color} 是颜色词,颜色留空时就是原句。
-# 句式照抄实测有效的写法:tall + thigh-high + 从大腿到脚趾的连续描述 + HUNTER 标签。
-BOOT_PROMPTS = {
-    "过膝长靴": (
-        'wearing tall {color}thigh-high boots with a smooth uninterrupted surface, '
-        'seamless design from thigh to toe, no laces, no zippers, completely covering the feet.'
-    ),
-    "过膝雨靴": (
-        'wearing tall {color}high-gloss rubber thigh-high boots, smooth uninterrupted surface, '
-        'stiff thick molded rubber that holds a straight rigid shaft from ankle to thigh, '
-        'shiny PVC finish with bright specular highlights and a wet reflective sheen, '
-        'seamless design from thigh to toe, no laces, no zippers, completely covering the feet, '
-        'with a visible label reading "HUNTER" on the boot fronts.'
-    ),
-}
+# 踩泥节点坚持过膝靴型;材质用和 靴子手套提示词生成器 相同的 boot_materials.MATERIALS
+BOOT_TYPES = ("过膝长靴", "过膝雨靴")
 
 # 靴子 / 手套共用的色板:选项带色块和中文名,冒号后面才是写进提示词的英文
 # 黑色、白色排最前,其余按色系排
@@ -217,6 +208,37 @@ def _resolve_color(rng, choice, custom):
     return COLORS[choice]
 
 
+def _build_boot_line(boot_type, color_text, material_name, fur):
+    """按 靴子手套提示词生成器 的材质写法,拼出踩泥节点的过膝靴整句。"""
+    material = MATERIALS[material_name]
+    color_prefix = f"{color_text} " if color_text else ""
+    material_adj = f"{material['adjective']} " if material else ""
+    finish = material["finish"] if material else "a smooth, uninterrupted surface"
+
+    if boot_type == "过膝长靴":
+        first = f"wearing sleek {color_prefix}{material_adj}thigh-high boots with {finish}."
+        if material:
+            material_part = f"piece of {material['noun']}"
+        else:
+            material_part = "material"
+        second = (
+            f"The boots are a single continuous {material_part} from thigh to toe, pull-on style, "
+            f"fully enclosing the feet, with no visible fasteners{fur}."
+        )
+    else:  # 过膝雨靴
+        first = f"wearing sleek {color_prefix}{material_adj}thigh-high rain boots with {finish}."
+        material_noun = material["noun"] if material else "glossy molded rubber"
+        second = (
+            f"The boots are a single continuous piece of {material_noun} from thigh to toe, "
+            f"pull-on style, fully enclosing the feet, with no visible fasteners{fur}. "
+            'The visible brand text "HUNTER" appears on the boot fronts. '
+            "The seamless shaft has a wet-look sheen."
+        )
+    if material and material["detail"]:
+        second += f" {material['detail']}"
+    return f"{first} {second}"
+
+
 class MudBootsPrompt:
     """踩泥玩耍图提示词:过膝长靴 / 过膝雨靴,下雨泥地,随机或指定角色。"""
 
@@ -225,12 +247,20 @@ class MudBootsPrompt:
         return {
             "required": {
                 "靴子类型": _combo(
-                    [RANDOM] + list(BOOT_PROMPTS), RANDOM,
-                    "过膝长靴 / 过膝雨靴（雨靴带 HUNTER 品牌字）。随机则每个 seed 换一种。",
+                    [RANDOM] + list(BOOT_TYPES), RANDOM,
+                    "过膝长靴 / 过膝雨靴（雨靴带 HUNTER 品牌字和 wet-look sheen）。随机则每个 seed 换一种。",
                 ),
                 "靴子颜色": _combo(
                     [RANDOM] + list(COLORS) + [CUSTOM], RANDOM,
                     "随机、指定具体颜色，或选自定义后填「自定义靴子颜色」。",
+                ),
+                "靴子材质": _combo(
+                    [RANDOM, "无"] + list(RANDOM_MATERIALS), RANDOM,
+                    "和靴子手套生成器同一套材质：真皮 / 绒面 / 橡胶 / 闪亮漆皮 / 乳胶 / PVC。随机时从这 6 种里抽，不含「无」；多人时每人各自随机。材质写法会带独有的光泽和纹理描述。",
+                ),
+                "靴子外衬": _combo(
+                    ["无", "白色毛绒外衬"], "无",
+                    "选白色毛绒外衬会在靴子句尾加上 featuring white fur cuffs。",
                 ),
                 "手套": _combo(
                     [RANDOM, "戴", "不戴"], "戴",
@@ -310,17 +340,19 @@ class MudBootsPrompt:
     CATEGORY = "text/prompt"
     SEARCH_ALIASES = ["mud boots", "thigh-high boots", "rain boots", "踩泥", "过膝靴"]
     DESCRIPTION = (
-        "踩泥玩耍图提示词生成器：女角色穿 tall 过膝长靴或带 HUNTER 标签的过膝雨靴，"
+        "踩泥玩耍图提示词生成器：女角色穿 sleek 过膝长靴或带 HUNTER 标签的过膝雨靴，"
+        "靴子材质与靴子手套提示词生成器共用（无 / 真皮 / 绒面 / 橡胶 / 闪亮漆皮 / 乳胶 / PVC，可随机或指定），并支持白色毛绒外衬。"
         "支持 1~3 人或随机，多人可统一服装或各自随机；颜色、手套、种族、皮肤、衣服、背景、动作、构图都可随机或指定。"
         "选「使用成品动漫角色」时不生成种族 / 肤色 / 衣服，靴子和手套也不带颜色，只留装备和场景。"
         "皮肤只出正常肤色，背景以下雨 / 泥地为主，另有阳光沙滩、抽干水的脏泳池和雨后学校操场，同一 seed 组合可复现。"
     )
 
-    def generate(self, 靴子类型, 靴子颜色, 手套, 手套颜色, 人数, 种族, 肤色, 衣服, 多人服装,
+    def generate(self, 靴子类型, 靴子颜色, 靴子材质, 靴子外衬, 手套, 手套颜色, 人数, 种族, 肤色, 衣服, 多人服装,
                  背景, 动作, 构图, 前缀, 后缀, 种子, 使用成品动漫角色,
                  自定义靴子颜色="", 自定义手套颜色="", 自定义种族="", 自定义肤色="",
                  自定义衣服="", 自定义背景=""):
         boot_type, boot_color, gloves, glove_color = 靴子类型, 靴子颜色, 手套, 手套颜色
+        boot_material, boot_lining = 靴子材质, 靴子外衬
         girls, race, skin, clothing, multi_clothing = 人数, 种族, 肤色, 衣服, 多人服装
         background, action, shot = 背景, 动作, 构图
         prefix, suffix, seed = 前缀, 后缀, 种子
@@ -333,8 +365,9 @@ class MudBootsPrompt:
 
         # ---- 固定项:选了具体的就全队共用,选随机就每人各抽 ----
         count = rng.randint(1, 3) if girls == RANDOM else int(girls[0])
-        boot_template = BOOT_PROMPTS[_pick_key(rng, boot_type, BOOT_PROMPTS)]
+        boot_type_name = _pick_key(rng, boot_type, BOOT_TYPES)
         boot_color_fixed = _resolve_color(rng, boot_color, custom_boot_color)
+        fur = ", featuring white fur cuffs" if boot_lining == "白色毛绒外衬" else ""
         gloves_fixed = None if gloves == RANDOM else gloves == "戴"
         if glove_color == MATCH_BOOTS:
             glove_color_fixed = MATCH_BOOTS
@@ -361,6 +394,9 @@ class MudBootsPrompt:
                 boot_color_text = ""
             elif boot_color_text is None:
                 boot_color_text = rng.choice(list(COLORS.values()))
+            material_name = boot_material
+            if material_name == RANDOM:
+                material_name = rng.choice(RANDOM_MATERIALS)
             wear_gloves = gloves_fixed if gloves_fixed is not None else rng.random() < 0.6
             glove_line = ""
             if wear_gloves:
@@ -377,7 +413,8 @@ class MudBootsPrompt:
                     "with strong reflective highlights, extending past the elbows."
                 ) % (f"{glove_color_text} " if glove_color_text else "")
             action_text = _pick(rng, action, ACTIONS)
-            people.append((race_text, skin_text, clothing_text, boot_color_text, glove_line, action_text))
+            boot_line = _build_boot_line(boot_type_name, boot_color_text, material_name, fur)
+            people.append((race_text, skin_text, clothing_text, boot_line, glove_line, action_text))
 
         shot_text = _pick(rng, shot, SHOTS)
         background_text = _pick_or_custom(rng, background, custom_background, BACKGROUNDS)
@@ -389,34 +426,30 @@ class MudBootsPrompt:
             lines.append(prefix.strip())
 
         if count == 1:
-            race_text, skin_text, clothing_text, boot_color_text, glove_line, action_text = people[0]
+            race_text, skin_text, clothing_text, boot_line, glove_line, action_text = people[0]
             char_line = f"{shot_text}, 1girl, solo"
             if race_text:
                 char_line += f", adult {race_text}, {skin_text}"
             if clothing_text:
                 char_line += f", {clothing_text}"
             lines.append(char_line)
-            lines.append(boot_template.format(
-                color=f"{boot_color_text} " if boot_color_text else "",
-            ))
+            lines.append(boot_line)
             if glove_line:
                 lines.append(glove_line)
             lines.append(action_text)
         else:
             lines.append(f"{shot_text}, {count}girls")
-            for label, (race_text, skin_text, clothing_text, boot_color_text, glove_line, action_text) in zip(GIRL_LABELS, people):
-                parts = []
+            for label, (race_text, skin_text, clothing_text, boot_line, glove_line, action_text) in zip(GIRL_LABELS, people):
+                sentences = []
                 if race_text:
-                    parts.extend([f"adult {race_text}", skin_text])
-                if clothing_text:
-                    parts.append(clothing_text)
-                parts.append(boot_template.format(
-                    color=f"{boot_color_text} " if boot_color_text else "",
-                ).rstrip("."))
-                if glove_line:
-                    parts.append(glove_line.rstrip("."))
-                parts.append(action_text)
-                lines.append(f"{label}: " + ", ".join(parts))
+                    head = [f"adult {race_text}", skin_text]
+                    if clothing_text:
+                        head.append(clothing_text)
+                    sentences.append(", ".join(head) + ".")
+                for text in (boot_line, glove_line, action_text):
+                    if text:
+                        sentences.append(text[0].upper() + text[1:])
+                lines.append(f"{label}: " + " ".join(sentences))
 
         if background_text:
             lines.append(background_text)

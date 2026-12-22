@@ -226,6 +226,8 @@ ComfyUI 自定义节点 —— 一键生成"女角色穿 sleek 过膝长靴 / �
 |------|------|------|------|
 | `靴子类型` | COMBO | 🎲 随机 | `过膝长靴` / `过膝雨靴`(雨靴带 **HUNTER** 品牌字) |
 | `靴子颜色` | COMBO | 🎲 随机 | 带色块的中文颜色列表，或选 `自定义` 填 `自定义靴子颜色` |
+| `靴子材质` | COMBO | 🎲 随机 | 与靴子手套提示词生成器共用材质库：`无` / `真皮` / `绒面` / `橡胶` / `闪亮漆皮` / `乳胶` / `PVC`；选随机时从 6 种实际材质里抽（不含 `无`），多人时每人各自随机 |
+| `靴子外衬` | COMBO | 无 | `无` / `白色毛绒外衬`（句尾加 `featuring white fur cuffs`） |
 | `手套` | COMBO | 戴 | `戴` / `不戴`（选随机时 60% 戴） |
 | `手套颜色` | COMBO | 与靴子同色 | `与靴子同色` / 随机 / 指定 / 自定义 |
 | `人数` | COMBO | 1 人 | `1 人` / `2 人` / `3 人` / 🎲 随机 |
@@ -246,27 +248,27 @@ ComfyUI 自定义节点 —— 一键生成"女角色穿 sleek 过膝长靴 / �
 
 ## 固定骨架
 
-两句靴子基句二选一，颜色插在 `thigh-high` 前，不加权重；手套是亮面乳胶过肘手套：
+靴子的材质配置和句式已经和下方 **👢 靴子手套提示词生成器** 对齐，两边共用 `boot_materials.py` 里的同一套材质库：颜色、材质形容词直接贴在 `thigh-high boots` / `thigh-high rain boots` 前面；第二句统一成 `a single continuous ... from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners`，再按材质追加独有质感句。
+
+材质选 `无` 时的两句基句：
 
 ```
-wearing tall {color}thigh-high boots with a smooth uninterrupted surface, seamless design from thigh to toe, no laces, no zippers, completely covering the feet.
+wearing sleek {color}thigh-high boots with a smooth, uninterrupted surface. The boots are a single continuous material from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners.
 
-wearing tall {color}high-gloss rubber thigh-high boots, smooth uninterrupted surface, stiff thick molded rubber that holds a straight rigid shaft from ankle to thigh, shiny PVC finish with bright specular highlights and a wet reflective sheen, seamless design from thigh to toe, no laces, no zippers, completely covering the feet, with a visible label reading "HUNTER" on the boot fronts.
+wearing sleek {color}thigh-high rain boots with a smooth, uninterrupted surface. The boots are a single continuous piece of glossy molded rubber from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The visible brand text "HUNTER" appears on the boot fronts. The seamless shaft has a wet-look sheen.
 
 wearing full-finger {color}latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.
 ```
 
-这个句式是照着实测有效的长描述抄的：`tall` + `thigh-high` + `from thigh to toe` + `completely covering the feet` 连续四次确认长度，雨靴再挂一个 `label reading "HUNTER"` 把鞋型钉死。注意**不写 "rain boots"**——那个词会把模型拉回及膝威灵顿。
+材质与下方生成器的映射表完全一致：真皮 = `waxed leather` 柔光 + 细纹理；绒面 = `soft brushed suede` 哑光绒感；橡胶 = `glossy molded rubber` 硬质厚实一体成型、无拉链无缝合、不带水珠；闪亮漆皮 = `shiny patent leather` 镜面高光；乳胶 = `glossy latex` 紧贴 + 亮面反光；PVC = `transparent plastic PVC` 透明塑胶靴方向，不追加额外句。`靴子外衬` 选白色毛绒外衬时句尾加 `, featuring white fur cuffs`。
 
-雨靴的橡胶 / PVC 反光靠三层词叠出来：材质 `high-gloss rubber` + `shiny PVC finish`，高光 `bright specular highlights`，湿感 `wet reflective sheen`。只有 `glossy` 一个词时模型容易画成哑光皮靴，所以拆成三处。
-
-脚踝 / 膝盖的皮袜褶皱靠 `stiff thick molded rubber that holds a straight rigid shaft from ankle to thigh` 压制——把靴子说成"厚实硬质模压橡胶、靴筒保持笔直"，模型就不会给它加布料那样的堆叠。正面**不要**写 `no wrinkles`（CLIP 不懂否定，反而容易召唤），要写就写进负面：`wrinkles, folds, creases, slouchy, bunched fabric`。
+过膝雨靴无论选什么材质，都保留 HUNTER 品牌字和 `wet-look sheen`；两种靴型都只出过膝长度（`thigh-high ... from thigh to toe`），不写 `knee-high` 或中筒描述。
 
 动作行里还会再提一次 `tall thigh-high boots`，等于在整段提示词里出现两次，提高靴子占比。
 
 输出顺序：`prefix` → 人物 → 靴子 → 手套 → 动作 → 背景 → `suffix`。
 
-每个 seed 只决定"选哪一条、选哪种颜色/种族/肤色/场景"，句式不会跑偏。
+每个 seed 决定靴子类型、颜色、材质、种族、肤色、场景等组合，同一个 seed 可复现。
 
 | 手套 | 固定写法 |
 |---|---|
@@ -276,11 +278,11 @@ wearing full-finger {color}latex elbow gloves, glossy shiny latex with strong re
 ## 输出示例 (seed=3)
 
 ```
-full body, 1girl, solo, adult fox girl, fox ears, fluffy tail, olive skin, dressed in a leather corset and a layered tulle skirt
-wearing tall brown thigh-high boots with a smooth uninterrupted surface, seamless design from thigh to toe, no laces, no zippers, completely covering the feet.
-wearing full-finger brown latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.
-stomping down into a muddy puddle, muddy water splashing over her tall thigh-high boots
-standing in a deep muddy puddle on a rain-soaked dirt road, heavy rain, overcast grey sky
+full body, 1girl, solo, adult dryad, vines and leaves in her hair, fair skin, dressed in a black nun habit with a high side slit, white coif and veil
+wearing sleek ivory glossy molded rubber thigh-high boots with a stiff, thick one-piece construction that holds a straight rigid shaft without any folds, with bright specular highlights and a smooth, uninterrupted surface. The boots are a single continuous piece of hard molded rubber from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The seamless one-piece rubber construction has no seams, no stitches, no zippers, no laces and no visible fasteners; the thick glossy rubber is stiff enough to keep the shaft straight and crease-free, like classic hard molded rain boots.
+wearing full-finger ivory latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.
+spinning in place with her skirt flaring out, her tall thigh-high boots sending mud flying
+in a schoolyard after the rain, wet running track and muddy puddles, chain-link fence and school building in the background, light drizzle
 ```
 
 ## 多人模式
@@ -289,14 +291,14 @@ standing in a deep muddy puddle on a rain-soaked dirt road, heavy rain, overcast
 
 ```
 full body, 2girls
-the first girl: adult fox girl, fox ears, fluffy tail, fair skin, dressed in a leather corset and a layered tulle skirt, wearing tall lavender high-gloss rubber thigh-high boots, smooth uninterrupted surface, stiff thick molded rubber that holds a straight rigid shaft from ankle to thigh, shiny PVC finish with bright specular highlights and a wet reflective sheen, seamless design from thigh to toe, no laces, no zippers, completely covering the feet, with a visible label reading "HUNTER" on the boot fronts, wearing full-finger lavender latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows, wading slowly through deep mud, her tall thigh-high boots sinking into the soft ground
-the second girl: adult half-elf woman, pointed ears, fair skin, dressed in a leather corset and a layered tulle skirt, wearing tall grey high-gloss rubber thigh-high boots ..., wearing full-finger grey latex elbow gloves, ..., stomping down into a muddy puddle, muddy water splashing over her tall thigh-high boots
-standing in a flooded rice paddy, ankle-deep mud between rows of seedlings, steady rain
+the first girl: adult fox girl, fox ears, fluffy tail, fair skin, dressed in a long coat and a sleeveless turtleneck. Wearing sleek yellow transparent plastic PVC thigh-high rain boots with a glassy plastic shine, a see-through translucent look and a smooth, uninterrupted surface. The boots are a single continuous piece of transparent PVC from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The visible brand text "HUNTER" appears on the boot fronts. The seamless shaft has a wet-look sheen. Wearing full-finger yellow latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows. Standing with her legs wide apart and planted firmly in the mud, her tall thigh-high boots gleaming
+the second girl: adult human woman, fair skin, dressed in a long coat and a sleeveless turtleneck. Wearing sleek orange shiny patent leather thigh-high rain boots with a mirror-like shine, sharp specular highlights and a smooth, uninterrupted surface. The boots are a single continuous piece of patent leather from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The visible brand text "HUNTER" appears on the boot fronts. The seamless shaft has a wet-look sheen. The patent leather has an ultra-glossy, almost mirror-like shine with crisp bright reflections. Wearing full-finger orange latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows. Walking toward the camera through the mud, mud splattered across her tall thigh-high boots
+wading through a muddy forest trail after heavy rain, wet leaves, shallow puddles reflecting the grey light, drizzle
 ```
 
-- `multi_clothing = 统一服装`：**只统一「衣服」这一项**（上面两人都是皮束腰 + 纱裙），靴子颜色、手套、动作照旧每人各自随机；
+- `multi_clothing = 统一服装`：**只统一「衣服」这一项**（上面两人都是长风衣 + 高领衫），靴子材质、靴子颜色、手套、动作照旧每人各自随机；
 - `multi_clothing = 各自随机`：连衣服也每人抽一套；
-- 任何一项**只要选了具体值就全队共用**（比如靴子颜色锁定 `⬛ 黑色`，两个人的靴子就都是黑的）；
+- 任何一项**只要选了具体值就全队共用**（比如靴子材质锁定 `真皮`，两个人就都是真皮靴；靴子颜色锁定 `⬛ 黑色` 就都是黑靴）；
 - 背景是共用一个，多人时里面的 `her` 会自动换成 `their`。
 
 ## 成品角色模式
@@ -305,19 +307,20 @@ standing in a flooded rice paddy, ankle-deep mud between rows of seedlings, stea
 
 ```
 full body, 1girl, solo
-wearing tall high-gloss rubber thigh-high boots, smooth uninterrupted surface, stiff thick molded rubber that holds a straight rigid shaft from ankle to thigh, shiny PVC finish with bright specular highlights and a wet reflective sheen, seamless design from thigh to toe, no laces, no zippers, completely covering the feet, with a visible label reading "HUNTER" on the boot fronts.
+wearing sleek glossy molded rubber thigh-high rain boots with a stiff, thick one-piece construction that holds a straight rigid shaft without any folds, with bright specular highlights and a smooth, uninterrupted surface. The boots are a single continuous piece of hard molded rubber from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The visible brand text "HUNTER" appears on the boot fronts. The seamless shaft has a wet-look sheen. The seamless one-piece rubber construction has no seams, no stitches, no zippers, no laces and no visible fasteners; the thick glossy rubber is stiff enough to keep the shaft straight and crease-free, like classic hard molded rain boots.
 wearing full-finger latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.
-stomping down into a muddy puddle, muddy water splashing over her tall thigh-high boots
+walking toward the camera through the mud, mud splattered across her tall thigh-high boots
 in a schoolyard after the rain, wet running track and muddy puddles, chain-link fence and school building in the background, light drizzle
 ```
 
 - `靴子颜色` / `手套颜色` / `种族` / `肤色` / `衣服` / `多人服装` 在这个模式下全部不生效；
-- 背景、动作、构图、前缀后缀照旧生效，`手套` 选 `不戴` 时不生成手套行。
+- 靴子类型、`靴子材质`、`靴子外衬` 仍然生效（上面示例是过膝雨靴 + 橡胶）；背景、动作、构图、前缀后缀照旧生效，`手套` 选 `不戴` 时不生成手套行。
 
 ## 用法
 
 - 选项全是中文。颜色项显示成 `⬛ 黑色`，实际写进提示词的仍是英文 `black`——色块和中文只用于界面。
 - 靴子颜色和手套颜色共用同一套色板，`手套颜色` 默认 `与靴子同色`，多人时每人的手套跟她自己的靴子同色。
+- `靴子材质` 默认 🎲 随机，从 真皮 / 绒面 / 橡胶 / 闪亮漆皮 / 乳胶 / PVC 六种实际材质里抽（不含 `无`），多人时每人各自随机；想固定就选具体材质，想不指定材质就选 `无`。`靴子外衬` 默认 `无`，选 `白色毛绒外衬` 时句尾加 `, featuring white fur cuffs`。
 - 皮肤只从 7 种正常肤色里挑，默认 `白皙`，种族条目本身不再写死紫皮、绿皮、半透明身体；想还原异色皮肤就把 `肤色` 选 `自定义` 自己填。
 - 手套默认 `戴`；不戴就选 `不戴`，那一行直接省略。
 - 衣服里没有长裤（牛仔裤 / 皮裤 / 工装裤都已删掉），要裤子就 `衣服` 选 `自定义` 填 `自定义衣服`。
