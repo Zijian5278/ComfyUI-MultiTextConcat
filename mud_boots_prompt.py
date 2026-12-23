@@ -7,12 +7,12 @@ Mud Boots Prompt - 踩泥玩耍图提示词生成器
 
 固定骨架(按需求写死):
   - 女角色必须穿过膝长靴或过膝雨靴,两句基句二选一,颜色插在 thigh-high 前面
-  - 靴子配置和句式参考 靴子手套提示词生成器:同一套材质库(真皮/绒面/橡胶/闪亮漆皮/乳胶/PVC),
+  - 靴子配置和句式参考 靴子手套提示词生成器:同一套材质库(真皮/绒面/玻璃/橡胶/闪亮漆皮/亚光漆皮/乳胶/PVC),
     材质词直接贴在靴子前面,并附带该材质独有的表面质感描述
   - 过膝雨靴带 HUNTER 品牌字和 wet-look sheen
   - 踩泥动作里再提一次 tall thigh-high boots,提高靴子占比
   - 人数 1~3 或随机,多人时按 first/second/third girl 分点描述
-  - 可选 full-finger latex elbow gloves
+  - 可选加厚过肘手套:材质跟着每个人的靴子走(无材质时兜底厚亮面乳胶),thick opaque full-finger + 整只手包覆,不写指甲词
   - 场景以下雨 / 泥地为主,另有阳光沙滩和抽干水的脏泳池,踩泥动作单独一层
   - 皮肤只在正常肤色里挑,种族本身不带紫皮 / 绿皮
   - 种族、皮肤、衣服、背景、动作、构图都可以随机或指定
@@ -20,7 +20,7 @@ Mud Boots Prompt - 踩泥玩耍图提示词生成器
 
 import random
 
-from .boot_materials import MATERIALS, RANDOM_MATERIALS
+from .boot_materials import MATERIALS, RANDOM_MATERIALS, glove_prompt
 
 
 # ============================================================
@@ -256,7 +256,7 @@ class MudBootsPrompt:
                 ),
                 "靴子材质": _combo(
                     [RANDOM, "无"] + list(RANDOM_MATERIALS), RANDOM,
-                    "和靴子手套生成器同一套材质：真皮 / 绒面 / 橡胶 / 闪亮漆皮 / 乳胶 / PVC。随机时从这 6 种里抽，不含「无」；多人时每人各自随机。材质写法会带独有的光泽和纹理描述。",
+                    "和靴子手套生成器同一套材质：真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶 / PVC。随机时从这 8 种里抽，不含「无」；多人时每人各自随机。材质写法会带独有的光泽和纹理描述。",
                 ),
                 "靴子外衬": _combo(
                     ["无", "白色毛绒外衬"], "无",
@@ -264,7 +264,7 @@ class MudBootsPrompt:
                 ),
                 "手套": _combo(
                     [RANDOM, "戴", "不戴"], "戴",
-                    "是否戴手套：full-finger latex elbow gloves。默认戴。",
+                    "是否戴加厚过肘手套。材质跟着每个人的靴子走（靴子材质为「无」时兜底厚亮面乳胶）；统一写 thick opaque（透明材质只写 thick）+ full-finger + fully covering the hands，不出现指甲词。默认戴。",
                 ),
                 "手套颜色": _combo(
                     [MATCH_BOOTS, RANDOM] + list(COLORS) + [CUSTOM], MATCH_BOOTS,
@@ -341,8 +341,9 @@ class MudBootsPrompt:
     SEARCH_ALIASES = ["mud boots", "thigh-high boots", "rain boots", "踩泥", "过膝靴"]
     DESCRIPTION = (
         "踩泥玩耍图提示词生成器：女角色穿 sleek 过膝长靴或带 HUNTER 标签的过膝雨靴，"
-        "靴子材质与靴子手套提示词生成器共用（无 / 真皮 / 绒面 / 橡胶 / 闪亮漆皮 / 乳胶 / PVC，可随机或指定），并支持白色毛绒外衬。"
+        "靴子材质与靴子手套提示词生成器共用（无 / 真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶 / PVC，可随机或指定），并支持白色毛绒外衬。"
         "支持 1~3 人或随机，多人可统一服装或各自随机；颜色、手套、种族、皮肤、衣服、背景、动作、构图都可随机或指定。"
+        "手套是加厚的过肘款，材质跟着对应角色的靴子材质走（靴子无材质时兜底厚亮面乳胶），用 thick / opaque / full-finger / fully covering the hands 强调厚度和整手包覆。"
         "选「使用成品动漫角色」时不生成种族 / 肤色 / 衣服，靴子和手套也不带颜色，只留装备和场景。"
         "皮肤只出正常肤色，背景以下雨 / 泥地为主，另有阳光沙滩、抽干水的脏泳池和雨后学校操场，同一 seed 组合可复现。"
     )
@@ -408,10 +409,7 @@ class MudBootsPrompt:
                     glove_color_text = rng.choice(list(COLORS.values()))
                 else:
                     glove_color_text = glove_color_fixed
-                glove_line = (
-                    "wearing full-finger %slatex elbow gloves, glossy shiny latex "
-                    "with strong reflective highlights, extending past the elbows."
-                ) % (f"{glove_color_text} " if glove_color_text else "")
+                glove_line = glove_prompt(material_name, glove_color_text, matching=not glove_color_text)
             action_text = _pick(rng, action, ACTIONS)
             boot_line = _build_boot_line(boot_type_name, boot_color_text, material_name, fur)
             people.append((race_text, skin_text, clothing_text, boot_line, glove_line, action_text))

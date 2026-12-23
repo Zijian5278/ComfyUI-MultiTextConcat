@@ -10,24 +10,19 @@ Boots & Gloves Prompt - 靴子 + 手套提示词生成器
   - 雨靴:   子图里的高光模压橡胶过膝雨靴(ultra-high shaft / molded rubber / wet-look sheen)
   - HUNTER雨靴: 及膝筒长 + 靴面 HUNTER 品牌字,高光模压橡胶
   - 透明靴: 子图里的 clear thigh-high boots / transparent PVC + 彩虹折射
-  - 手套:   子图 647 号节点的亮面乳胶过肘手套原句
+  - 骑士靴: 大腿靴筒长 + 现实世界马术/街头风 riding boots 的圆头厚底特征,不写西幻盔甲
+  - 手套:   简化成 "颜色 + 跟靴子同材质 + elbow gloves + 过肘",不写手指/指尖/指甲词
 """
 
 import random
 
-from .boot_materials import MATERIALS, RANDOM_MATERIALS
+from .boot_materials import MATERIALS, RANDOM_MATERIALS, glove_prompt
 from .mud_boots_prompt import COLORS
 
 
-BOOT_TYPES = ("大腿靴", "雨靴", "HUNTER雨靴", "透明靴")
+BOOT_TYPES = ("大腿靴", "雨靴", "HUNTER雨靴", "透明靴", "骑士靴")
 
 FOLLOW_OUTFIT = "跟着衣服搭配"
-
-GLOVE_PROMPT = (
-    "wearing full-finger latex elbow gloves, glossy shiny latex "
-    "with strong reflective highlights, extending past the elbows."
-)
-
 
 class BootsGlovesPrompt:
     """靴子 + 手套提示词生成器:靴型 / 颜色 / 材质 / 外衬 / 手套 全部下拉选择。"""
@@ -38,7 +33,7 @@ class BootsGlovesPrompt:
             "required": {
                 "靴子类型": (list(BOOT_TYPES), {
                     "default": "大腿靴",
-                    "tooltip": "大腿靴 = 修身过膝靴；雨靴 = 高光模压橡胶过膝雨靴；HUNTER雨靴 = 及膝筒长、靴面带 HUNTER 品牌字；透明靴 = 透明 PVC 过膝靴。",
+                    "tooltip": "大腿靴 = 修身过膝靴；雨靴 = 高光模压橡胶过膝雨靴；HUNTER雨靴 = 及膝筒长、靴面带 HUNTER 品牌字；透明靴 = 透明 PVC 过膝靴；骑士靴 = 大腿靴筒长 + 骑士靴特征（现实马术/街头风的 riding boots，圆头 + 厚底，不是西幻盔甲骑士）。",
                 }),
                 "颜色": ([FOLLOW_OUTFIT] + list(COLORS), {
                     "default": FOLLOW_OUTFIT,
@@ -46,7 +41,7 @@ class BootsGlovesPrompt:
                 }),
                 "材质": (list(MATERIALS), {
                     "default": "无",
-                    "tooltip": "材质词直接贴在靴子前面，并附带该材质独有的质感句：真皮 = waxed leather 柔光 + 细纹理；绒面 = soft brushed suede 哑光绒感 + 细绒纹理；橡胶 = stiff thick one-piece molded rubber 硬质一体成型，无拉链无缝合，不带水珠；闪亮漆皮 = patent leather 镜面高光；乳胶 = glossy latex 紧贴 + 亮面反光；PVC = transparent plastic PVC 透明塑胶靴方向（不追加额外句子）。无 = 不指定。底部「材质随机」打开时本项被忽略。",
+                    "tooltip": "材质词直接贴在靴子前面，并附带该材质独有的质感句：真皮 = waxed leather 柔光 + 细纹理；绒面 = soft brushed suede 哑光绒感 + 细绒纹理；玻璃 = transparent clear glass 透明玻璃 + 清脆折射；橡胶 = stiff thick one-piece molded rubber 硬质一体成型，无拉链无缝合，不带水珠；闪亮漆皮 = patent leather 镜面高光；亚光漆皮 = matte patent leather 柔雾低光泽 + 漆面质感（没有镜面强反光）；乳胶 = glossy latex 紧贴 + 亮面反光；PVC = transparent plastic PVC 透明塑胶靴方向（不追加额外句子）。无 = 不指定。底部「材质随机」打开时本项被忽略。",
                 }),
                 "外衬": (["无", "白色毛绒外衬"], {
                     "default": "无",
@@ -54,13 +49,13 @@ class BootsGlovesPrompt:
                 }),
                 "手套": (["有", "无"], {
                     "default": "有",
-                    "tooltip": "是否附带亮面乳胶过肘手套那句提示词。",
+                    "tooltip": "是否附带加厚的过肘手套句。手套材质跟着靴子材质走（材质随机时也跟着随机结果走；靴子材质为「无」时手套兜底为厚亮面乳胶）；统一写 thick opaque（玻璃/PVC 只写 thick）+ full-finger + fully covering the hands，不出现指甲词；靴子颜色选「跟着衣服搭配」时手套写 matching。",
                 }),
                 "材质随机": ("BOOLEAN", {
                     "default": False,
                     "label_on": "随机",
                     "label_off": "关闭",
-                    "tooltip": "打开后每次调用从 真皮 / 绒面 / 橡胶 / 闪亮漆皮 / 乳胶 / PVC 里随机抽一个材质（不含「无」），上面的「材质」选项被忽略。",
+                    "tooltip": "打开后每次调用从 真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶 / PVC 里随机抽一个材质（不含「无」），上面的「材质」选项被忽略。",
                 }),
             },
         }
@@ -69,10 +64,10 @@ class BootsGlovesPrompt:
     RETURN_NAMES = ("靴子提示词", "手套提示词", "合并提示词")
     FUNCTION = "generate"
     CATEGORY = "text/prompt"
-    SEARCH_ALIASES = ["boots gloves", "thigh-high boots", "rain boots", "clear boots", "靴子手套"]
+    SEARCH_ALIASES = ["boots gloves", "thigh-high boots", "rain boots", "clear boots", "riding boots", "靴子手套", "骑士靴"]
     DESCRIPTION = (
-        "靴子 + 手套提示词生成器：可选颜色（默认跟着衣服配色）、材质（无 / 真皮 / 绒面 / 橡胶 / 闪亮漆皮 / 乳胶 / PVC，各自带独立纹理与光泽描述）、"
-        "外衬（白色毛绒翻边）和靴型（大腿靴 / 雨靴 / HUNTER雨靴 / 透明靴），输出整句英文提示词，手套沿用亮面乳胶过肘写法。"
+        "靴子 + 手套提示词生成器：可选颜色（默认跟着衣服配色）、材质（无 / 真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶 / PVC，各自带独立纹理与光泽描述）、"
+        "外衬（白色毛绒翻边）和靴型（大腿靴 / 雨靴 / HUNTER雨靴 / 透明靴 / 骑士靴），输出整句英文提示词；手套加厚（thick/opaque/full-finger）并跟随靴子同材质，整只手包覆到过肘。"
         "底部「材质随机」打开后每次调用随机抽一个材质。"
     )
 
@@ -121,8 +116,23 @@ class BootsGlovesPrompt:
                 "The shafts are knee-high and reach the knee, "
                 'with the visible brand text "HUNTER" on the boot fronts and a glossy wet-look sheen.'
             )
+        elif 靴子类型 == "骑士靴":
+            first = (
+                f"all girl wearing sleek {color_prefix}{material_adj}thigh-high riding boots{match_tail} "
+                f"with a round toe, a thick chunky sole and {finish}."
+            )
+            if material:
+                material_part = f"piece of {material['noun']}"
+            else:
+                material_part = "material"
+            second = (
+                f"The boots are a single continuous {material_part} from thigh to toe, pull-on style, "
+                f"fully enclosing the feet, with no visible fasteners{fur}. "
+                "The shafts are thigh-high and reach the upper thighs, and the round toe and thick chunky sole "
+                "give the boots the look of real-world casual riding boots."
+            )
         else:  # 透明靴
-            leading = "" if 材质 == "PVC" else "transparent "
+            leading = "" if material and material["adjective"].startswith("transparent") else "transparent "
             first = f"all girl wearing sleek {color_prefix}{leading}{material_adj}thigh-high boots{match_tail} with {finish}."
             if material:
                 material_noun = "transparent PVC" if 材质 == "PVC" else material["noun"]
@@ -138,7 +148,7 @@ class BootsGlovesPrompt:
             second += f" {material['detail']}"
 
         boots = f"{first} {second}"
-        glove_text = GLOVE_PROMPT if 手套 == "有" else ""
+        glove_text = glove_prompt(材质, color_word, matching=follows_outfit) if 手套 == "有" else ""
         if glove_text:
             combined = f"{boots} {glove_text[0].upper()}{glove_text[1:]}"
         else:

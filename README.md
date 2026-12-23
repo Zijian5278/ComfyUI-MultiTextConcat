@@ -226,9 +226,9 @@ ComfyUI 自定义节点 —— 一键生成"女角色穿 sleek 过膝长靴 / �
 |------|------|------|------|
 | `靴子类型` | COMBO | 🎲 随机 | `过膝长靴` / `过膝雨靴`(雨靴带 **HUNTER** 品牌字) |
 | `靴子颜色` | COMBO | 🎲 随机 | 带色块的中文颜色列表，或选 `自定义` 填 `自定义靴子颜色` |
-| `靴子材质` | COMBO | 🎲 随机 | 与靴子手套提示词生成器共用材质库：`无` / `真皮` / `绒面` / `橡胶` / `闪亮漆皮` / `乳胶` / `PVC`；选随机时从 6 种实际材质里抽（不含 `无`），多人时每人各自随机 |
+| `靴子材质` | COMBO | 🎲 随机 | 与靴子手套提示词生成器共用材质库：`无` / `真皮` / `绒面` / `玻璃` / `橡胶` / `闪亮漆皮` / `亚光漆皮` / `乳胶` / `PVC`；选随机时从 8 种实际材质里抽（不含 `无`），多人时每人各自随机 |
 | `靴子外衬` | COMBO | 无 | `无` / `白色毛绒外衬`（句尾加 `featuring white fur cuffs`） |
-| `手套` | COMBO | 戴 | `戴` / `不戴`（选随机时 60% 戴） |
+| `手套` | COMBO | 戴 | `戴` / `不戴`（选随机时 60% 戴）；手套是加厚过肘款，材质跟着对应角色的靴子走（靴子材质为 `无` 时兜底厚亮面乳胶） |
 | `手套颜色` | COMBO | 与靴子同色 | `与靴子同色` / 随机 / 指定 / 自定义 |
 | `人数` | COMBO | 1 人 | `1 人` / `2 人` / `3 人` / 🎲 随机 |
 | `种族` | COMBO | 🎲 随机 | 人类、精灵、黑暗精灵、恶魔、魅魔、猫娘、提夫林…… |
@@ -257,10 +257,10 @@ wearing sleek {color}thigh-high boots with a smooth, uninterrupted surface. The 
 
 wearing sleek {color}thigh-high rain boots with a smooth, uninterrupted surface. The boots are a single continuous piece of glossy molded rubber from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The visible brand text "HUNTER" appears on the boot fronts. The seamless shaft has a wet-look sheen.
 
-wearing full-finger {color}latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.
+wearing {color}{手套材质} full-finger elbow gloves, fully covering the hands, extending past the elbows.
 ```
 
-材质与下方生成器的映射表完全一致：真皮 = `waxed leather` 柔光 + 细纹理；绒面 = `soft brushed suede` 哑光绒感；橡胶 = `glossy molded rubber` 硬质厚实一体成型、无拉链无缝合、不带水珠；闪亮漆皮 = `shiny patent leather` 镜面高光；乳胶 = `glossy latex` 紧贴 + 亮面反光；PVC = `transparent plastic PVC` 透明塑胶靴方向，不追加额外句。`靴子外衬` 选白色毛绒外衬时句尾加 `, featuring white fur cuffs`。
+材质与下方生成器的映射表完全一致：真皮 = `waxed leather` 柔光 + 细纹理；绒面 = `soft brushed suede` 哑光绒感；玻璃 = `transparent clear glass` 透明玻璃 + 清脆折射；橡胶 = `glossy molded rubber` 硬质厚实一体成型、无拉链无缝合、不带水珠；闪亮漆皮 = `shiny patent leather` 镜面高光；亚光漆皮 = `matte patent leather` 柔雾低光泽 + 漆面质感；乳胶 = `glossy latex` 紧贴 + 亮面反光；PVC = `transparent plastic PVC` 透明塑胶靴方向，不追加额外句。`靴子外衬` 选白色毛绒外衬时句尾加 `, featuring white fur cuffs`。手套材质直接复用同一套并加厚：`无`/`乳胶` -> `thick opaque glossy latex`、真皮 -> `thick opaque waxed leather`、绒面 -> `thick opaque soft brushed suede`、玻璃 -> `thick transparent clear glass`、橡胶 -> `thick opaque glossy molded rubber`、闪亮漆皮 -> `thick opaque shiny patent leather`、亚光漆皮 -> `thick opaque matte patent leather`、PVC -> `thick transparent PVC`。
 
 过膝雨靴无论选什么材质，都保留 HUNTER 品牌字和 `wet-look sheen`；两种靴型都只出过膝长度（`thigh-high ... from thigh to toe`），不写 `knee-high` 或中筒描述。
 
@@ -270,17 +270,18 @@ wearing full-finger {color}latex elbow gloves, glossy shiny latex with strong re
 
 每个 seed 决定靴子类型、颜色、材质、种族、肤色、场景等组合，同一个 seed 可复现。
 
-| 手套 | 固定写法 |
+| 手套 | 加厚简化写法 |
 |---|---|
-| 提示词 | `wearing full-finger {color}latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.` |
-| 要点 | `elbow gloves`（Danbooru 265k 的正式 tag）+ `glossy shiny latex` 反光 + `extending past the elbows` 过肘 |
+| 提示词 | `wearing {color}{手套材质} full-finger elbow gloves, fully covering the hands, extending past the elbows.` |
+| 例子 | 黑色 + 橡胶靴 -> `wearing black thick opaque glossy molded rubber full-finger elbow gloves, fully covering the hands, extending past the elbows.`；材质为 `无` -> `wearing black thick opaque glossy latex full-finger elbow gloves, fully covering the hands, extending past the elbows.` |
+| 要点 | 颜色 + 跟靴子相同的材质 + `thick opaque`（玻璃 / PVC 只加 `thick`）+ 重新加回 `full-finger` + `fully covering the hands` 强调整只手（含全部手指）被厚手套包住；仍然不写指甲 / 爪子 / 指尖等词。`thick + opaque` 同时让指甲形状不会透出来 |
 
 ## 输出示例 (seed=3)
 
 ```
 full body, 1girl, solo, adult dryad, vines and leaves in her hair, fair skin, dressed in a black nun habit with a high side slit, white coif and veil
-wearing sleek ivory glossy molded rubber thigh-high boots with a stiff, thick one-piece construction that holds a straight rigid shaft without any folds, with bright specular highlights and a smooth, uninterrupted surface. The boots are a single continuous piece of hard molded rubber from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The seamless one-piece rubber construction has no seams, no stitches, no zippers, no laces and no visible fasteners; the thick glossy rubber is stiff enough to keep the shaft straight and crease-free, like classic hard molded rain boots.
-wearing full-finger ivory latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.
+wearing sleek ivory matte patent leather thigh-high boots with a soft, diffused low-gloss sheen and a sleek lacquered surface. The boots are a single continuous piece of matte patent leather from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The matte patent leather has a sleek lacquered finish with a soft, understated luster and gentle diffused highlights.
+wearing ivory thick opaque matte patent leather full-finger elbow gloves, fully covering the hands, extending past the elbows.
 spinning in place with her skirt flaring out, her tall thigh-high boots sending mud flying
 in a schoolyard after the rain, wet running track and muddy puddles, chain-link fence and school building in the background, light drizzle
 ```
@@ -291,9 +292,9 @@ in a schoolyard after the rain, wet running track and muddy puddles, chain-link 
 
 ```
 full body, 2girls
-the first girl: adult fox girl, fox ears, fluffy tail, fair skin, dressed in a long coat and a sleeveless turtleneck. Wearing sleek yellow transparent plastic PVC thigh-high rain boots with a glassy plastic shine, a see-through translucent look and a smooth, uninterrupted surface. The boots are a single continuous piece of transparent PVC from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The visible brand text "HUNTER" appears on the boot fronts. The seamless shaft has a wet-look sheen. Wearing full-finger yellow latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows. Standing with her legs wide apart and planted firmly in the mud, her tall thigh-high boots gleaming
-the second girl: adult human woman, fair skin, dressed in a long coat and a sleeveless turtleneck. Wearing sleek orange shiny patent leather thigh-high rain boots with a mirror-like shine, sharp specular highlights and a smooth, uninterrupted surface. The boots are a single continuous piece of patent leather from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The visible brand text "HUNTER" appears on the boot fronts. The seamless shaft has a wet-look sheen. The patent leather has an ultra-glossy, almost mirror-like shine with crisp bright reflections. Wearing full-finger orange latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows. Walking toward the camera through the mud, mud splattered across her tall thigh-high boots
-wading through a muddy forest trail after heavy rain, wet leaves, shallow puddles reflecting the grey light, drizzle
+the first girl: adult fox girl, fox ears, fluffy tail, fair skin, dressed in a long coat and a sleeveless turtleneck. Wearing sleek yellow waxed leather thigh-high rain boots with a soft leather sheen, fine natural grain and a smooth, uninterrupted surface. The boots are a single continuous piece of genuine waxed leather from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The visible brand text "HUNTER" appears on the boot fronts. The seamless shaft has a wet-look sheen. The waxed leather has a soft, understated sheen and a fine natural grain. Wearing yellow thick opaque waxed leather full-finger elbow gloves, fully covering the hands, extending past the elbows. Spinning in place with her skirt flaring out, her tall thigh-high boots sending mud flying
+the second girl: adult demon girl, small horns, long thin tail, fair skin, dressed in a long coat and a sleeveless turtleneck. Wearing sleek tan waxed leather thigh-high rain boots with a soft leather sheen, fine natural grain and a smooth, uninterrupted surface. The boots are a single continuous piece of genuine waxed leather from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The visible brand text "HUNTER" appears on the boot fronts. The seamless shaft has a wet-look sheen. The waxed leather has a soft, understated sheen and a fine natural grain. Wearing tan thick opaque waxed leather full-finger elbow gloves, fully covering the hands, extending past the elbows. Kicking muddy water with her tall thigh-high boots, dark splashes flying through the air
+in an abandoned construction site in the rain, churned mud, deep puddles, raindrops on the camera lens
 ```
 
 - `multi_clothing = 统一服装`：**只统一「衣服」这一项**（上面两人都是长风衣 + 高领衫），靴子材质、靴子颜色、手套、动作照旧每人各自随机；
@@ -308,7 +309,7 @@ wading through a muddy forest trail after heavy rain, wet leaves, shallow puddle
 ```
 full body, 1girl, solo
 wearing sleek glossy molded rubber thigh-high rain boots with a stiff, thick one-piece construction that holds a straight rigid shaft without any folds, with bright specular highlights and a smooth, uninterrupted surface. The boots are a single continuous piece of hard molded rubber from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The visible brand text "HUNTER" appears on the boot fronts. The seamless shaft has a wet-look sheen. The seamless one-piece rubber construction has no seams, no stitches, no zippers, no laces and no visible fasteners; the thick glossy rubber is stiff enough to keep the shaft straight and crease-free, like classic hard molded rain boots.
-wearing full-finger latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.
+wearing matching thick opaque glossy molded rubber full-finger elbow gloves, fully covering the hands, extending past the elbows.
 walking toward the camera through the mud, mud splattered across her tall thigh-high boots
 in a schoolyard after the rain, wet running track and muddy puddles, chain-link fence and school building in the background, light drizzle
 ```
@@ -320,9 +321,9 @@ in a schoolyard after the rain, wet running track and muddy puddles, chain-link 
 
 - 选项全是中文。颜色项显示成 `⬛ 黑色`，实际写进提示词的仍是英文 `black`——色块和中文只用于界面。
 - 靴子颜色和手套颜色共用同一套色板，`手套颜色` 默认 `与靴子同色`，多人时每人的手套跟她自己的靴子同色。
-- `靴子材质` 默认 🎲 随机，从 真皮 / 绒面 / 橡胶 / 闪亮漆皮 / 乳胶 / PVC 六种实际材质里抽（不含 `无`），多人时每人各自随机；想固定就选具体材质，想不指定材质就选 `无`。`靴子外衬` 默认 `无`，选 `白色毛绒外衬` 时句尾加 `, featuring white fur cuffs`。
+- `靴子材质` 默认 🎲 随机，从 真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶 / PVC 八种实际材质里抽（不含 `无`），多人时每人各自随机；想固定就选具体材质，想不指定材质就选 `无`。`靴子外衬` 默认 `无`，选 `白色毛绒外衬` 时句尾加 `, featuring white fur cuffs`。
 - 皮肤只从 7 种正常肤色里挑，默认 `白皙`，种族条目本身不再写死紫皮、绿皮、半透明身体；想还原异色皮肤就把 `肤色` 选 `自定义` 自己填。
-- 手套默认 `戴`；不戴就选 `不戴`，那一行直接省略。
+- 手套默认 `戴`，是加厚过肘款：`wearing {颜色}{手套材质} full-finger elbow gloves, fully covering the hands, extending past the elbows.`。材质跟着对应角色的靴子走（靴子材质为 `无` 时兜底 `thick opaque glossy latex`，也就是厚亮面乳胶）；多人各自随机材质时，每人的手套跟随自己的靴子材质，颜色仍按 `手套颜色` 单独控制。不戴就选 `不戴`，那一行直接省略。
 - 衣服里没有长裤（牛仔裤 / 皮裤 / 工装裤都已删掉），要裤子就 `衣服` 选 `自定义` 填 `自定义衣服`。
 - 背景 19 个，除雨天泥地外还有 `阳光沙滩`、`抽干水的脏泳池`、`雨后学校操场`；沙滩带湿沙和浅泥水坑、操场的跑道带泥水坑，和踩水动作不打架。
 - 靴子还是偏短、或者又出袜子，负面里补 `knee boots, kneehighs, thighhighs, thigh-high socks, stockings`；正面把 `thigh-high` 换成 `thigh`（`自定义衣服` 那类手写场景里）也能压袜子先验。
@@ -339,17 +340,17 @@ in a schoolyard after the rain, wet running track and muddy puddles, chain-link 
 
 | 参数 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| `靴子类型` | COMBO | 大腿靴 | `大腿靴` / `雨靴` / `HUNTER雨靴` / `透明靴` |
+| `靴子类型` | COMBO | 大腿靴 | `大腿靴` / `雨靴` / `HUNTER雨靴` / `透明靴` / `骑士靴` |
 | `颜色` | COMBO | 跟着衣服搭配 | 纯下拉，带色块预览；顺序：跟着衣服搭配 → ⬛ 黑色 → ⬜ 白色 → 其余 26 色。默认不写死颜色，生成 `that match her outfit` |
-| `材质` | COMBO | 无 | `无` / `真皮` / `绒面` / `橡胶` / `闪亮漆皮` / `乳胶` / `PVC` |
+| `材质` | COMBO | 无 | `无` / `真皮` / `绒面` / `玻璃` / `橡胶` / `闪亮漆皮` / `亚光漆皮` / `乳胶` / `PVC` |
 | `外衬` | COMBO | 无 | `无` / `白色毛绒外衬`（句尾加 `featuring white fur cuffs`） |
-| `手套` | COMBO | 有 | `有` / `无`；有则附亮面乳胶过肘手套那句 |
-| `材质随机` | BOOLEAN | 关 | 放在最底部；打开后每次调用从 6 种具体材质里随机抽一个（不含 `无`），上面的 `材质` 被忽略 |
+| `手套` | COMBO | 有 | `有` / `无`；有则附加厚过肘手套句，材质跟着靴子材质走（材质随机时跟着随机结果走；`无` 时兜底厚亮面乳胶） |
+| `材质随机` | BOOLEAN | 关 | 放在最底部；打开后每次调用从 8 种具体材质里随机抽一个（不含 `无`），上面的 `材质` 被忽略 |
 
 输出三个 `STRING`：
 
-- **靴子提示词**：两句（雨靴 / HUNTER雨靴 / 透明靴会多一句材质或筒长细节）
-- **手套提示词**：`wearing full-finger latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.`（取自子图 647 号节点原句）
+- **靴子提示词**：两句（雨靴 / HUNTER雨靴 / 透明靴会多一句材质或筒长细节；骑士靴会多一句大腿靴筒长 + 圆头厚底的现实骑行靴风格说明）
+- **手套提示词**：默认（颜色跟着衣服搭配、材质无）为 `wearing matching thick opaque glossy latex full-finger elbow gloves, fully covering the hands, extending past the elbows.`；黑色 + 真皮为 `wearing black thick opaque waxed leather full-finger elbow gloves, fully covering the hands, extending past the elbows.`。在简化句基础上加厚并重新加回 `full-finger`，用 `thick` + `opaque` 增加厚度和不透明度、用 `full-finger` + `fully covering the hands` 明确整只手都被包住；仍然不出现指甲 / 爪子 / 指尖等词。
 - **合并提示词**：靴子 + 手套连成一段，直接喂 CLIPTextEncode
 
 ## 默认输出
@@ -368,6 +369,12 @@ all girl wearing sleek black waxed leather thigh-high boots with a soft leather 
 
 ```
 all girl wearing sleek black soft brushed suede thigh-high boots with a soft matte finish, a velvety napped texture and a smooth, uninterrupted surface. The boots are a single continuous piece of genuine suede from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The suede has a soft, napped velvet-like surface with a diffused matte sheen and subtle tonal shading.
+```
+
+玻璃（transparent clear glass，透明玻璃 + 折射）：
+
+```
+all girl wearing sleek transparent clear glass thigh-high boots with a crystal-clear transparent look, crisp glassy reflections and sharp refractions, with a smooth, uninterrupted surface. The boots are a single continuous piece of clear glass from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The transparent glass is hard and smooth, with bright glass reflections, crisp refracted light and subtle rainbow highlights along the edges.
 ```
 
 指定黑色 + 橡胶（硬质模压一体成型，无拉链无缝合，不写水珠）：
@@ -400,17 +407,25 @@ all girl wearing sleek black transparent plastic PVC thigh-high boots with a gla
 all girl wearing sleek transparent thigh-high boots that match her outfit, with a smooth, uninterrupted surface. The boots are a single continuous piece of transparent PVC from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The see-through shaft creates subtle rainbow refractions and sparkling highlights.
 ```
 
+骑士靴（大腿靴筒长 + 现实世界马术/街头风 riding boots 的圆头厚底特征，不是西幻盔甲骑士）：
+
+```
+all girl wearing sleek thigh-high riding boots that match her outfit, with a round toe, a thick chunky sole and a smooth, uninterrupted surface. The boots are a single continuous material from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The shafts are thigh-high and reach the upper thighs, and the round toe and thick chunky sole give the boots the look of real-world casual riding boots.
+```
+
 ## 材质映射
 
-材质不再只是孤零零一个单词：**形容词直接贴在靴子前面**，第一句写表面光泽与成型方式，第二句写材质本体，真皮 / 绒面 / 橡胶 / 闪亮漆皮 / 乳胶还会再补一句该材质独有的质感；PVC 不补句，直接走透明塑胶靴方向。真皮和橡胶的对比最明显——真皮是 `waxed leather` 柔光 + 细纹理，橡胶是 `glossy molded rubber` 硬质厚实一体成型、无拉链无缝合、笔直筒型，绒面则是 `soft brushed suede` 哑光绒感。
+材质不再只是孤零零一个单词：**形容词直接贴在靴子前面**，第一句写表面光泽与成型方式，第二句写材质本体，真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶还会再补一句该材质独有的质感；PVC 不补句，直接走透明塑胶靴方向。真皮和橡胶的对比最明显——真皮是 `waxed leather` 柔光 + 细纹理，橡胶是 `glossy molded rubber` 硬质厚实一体成型、无拉链无缝合、笔直筒型，绒面是 `soft brushed suede` 哑光绒感，玻璃是 `transparent clear glass` 透明折射。亚光漆皮与闪亮漆皮的区别：闪亮漆皮是 `shiny patent leather` + 镜面高光 `mirror-like shine`；亚光漆皮是 `matte patent leather` + 柔雾低光泽 `soft, diffused low-gloss sheen` + `sleek lacquered surface`，末尾只写柔和漫反射高光，不出现 `mirror-like` / `ultra-glossy` / `sharp specular`。
 
 | 选项 | 贴在靴子前 | 第一句表面描述 | 第二句材质 | 末尾质感句 |
 |------|-----------|----------------|------------|------------|
-| 无 | （不写） | `a smooth, uninterrupted surface` | 大腿靴：`a single continuous material`；雨靴 / HUNTER雨靴：`glossy molded rubber`；透明靴：`transparent PVC` | 无 |
+| 无 | （不写） | `a smooth, uninterrupted surface` | 大腿靴 / 骑士靴：`a single continuous material`；雨靴 / HUNTER雨靴：`glossy molded rubber`；透明靴：`transparent PVC` | 无 |
 | 真皮 | `waxed leather` | `a soft leather sheen, fine natural grain ...` | `genuine waxed leather` | `The waxed leather has a soft, understated sheen and a fine natural grain.` |
 | 绒面 | `soft brushed suede` | `a soft matte finish, a velvety napped texture ...` | `genuine suede` | `The suede has a soft, napped velvet-like surface with a diffused matte sheen and subtle tonal shading.` |
+| 玻璃 | `transparent clear glass` | `a crystal-clear transparent look, crisp glassy reflections and sharp refractions ...` | `clear glass` | `The transparent glass is hard and smooth, with bright glass reflections, crisp refracted light and subtle rainbow highlights along the edges.` |
 | 橡胶 | `glossy molded rubber` | `a stiff, thick one-piece construction that holds a straight rigid shaft without any folds ...` | `hard molded rubber` | `The seamless one-piece rubber construction has no seams, no stitches, no zippers, no laces and no visible fasteners; the thick glossy rubber is stiff enough to keep the shaft straight and crease-free, like classic hard molded rain boots.` |
 | 闪亮漆皮 | `shiny patent leather` | `a mirror-like shine, sharp specular highlights ...` | `patent leather` | `The patent leather has an ultra-glossy, almost mirror-like shine with crisp bright reflections.` |
+| 亚光漆皮 | `matte patent leather` | `a soft, diffused low-gloss sheen and a sleek lacquered surface` | `matte patent leather` | `The matte patent leather has a sleek lacquered finish with a soft, understated luster and gentle diffused highlights.` |
 | 乳胶 | `glossy latex` | `a skin-tight fit, bright rubbery highlights ...` | `latex` | `The glossy latex hugs her legs tightly like a second skin and shows bright rubbery highlights.` |
 | PVC | `transparent plastic PVC` | `a glassy plastic shine, a see-through translucent look ...` | `transparent PVC` | 无（不追加额外句，只改既有描述） |
 
@@ -418,9 +433,11 @@ all girl wearing sleek transparent thigh-high boots that match her outfit, with 
 
 ## 说明
 
-- 颜色、材质、外衬、手套都是互相独立的下拉选项，任意组合都会生成完整句子（4 种靴型 × 7 种材质 × 2 种外衬 × 2 种手套 × 29 种颜色 = 3248 种组合实测通过）。
-- `材质随机` 是节点最底部的布尔开关，默认关闭。打开后每次调用从 `真皮 / 绒面 / 橡胶 / 闪亮漆皮 / 乳胶 / PVC` 六种里随机抽一个（不含 `无`），`材质` 下拉的值被忽略；`IS_CHANGED` 在开启时返回 `nan`，所以同一套参数反复点队列也会每次重新随机，不会被 ComfyUI 缓存。关闭时行为与之前完全一致。
-- 选 `无`（大腿靴）时输出与最初的目标句式逐字一致；选真皮 / 绒面 / 橡胶 / 闪亮漆皮 / 乳胶时会多一句材质质感句，所以提示词会变长，这是为了让模型真正画出区别。PVC 不追加额外句，只把既有句子改写成透明塑胶靴方向（`transparent plastic PVC` + `transparent PVC` + 透视感描述）；和 `透明靴` 类型叠加时不会出现重复的 `transparent transparent`。
+- 颜色、材质、外衬、手套都是互相独立的下拉选项，任意组合都会生成完整句子（5 种靴型 × 9 种材质 × 2 种外衬 × 2 种手套 × 29 种颜色 = 5220 种组合实测通过）。
+- `材质随机` 是节点最底部的布尔开关，默认关闭。打开后每次调用从 `真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶 / PVC` 八种里随机抽一个（不含 `无`），`材质` 下拉的值被忽略；`IS_CHANGED` 在开启时返回 `nan`，所以同一套参数反复点队列也会每次重新随机，不会被 ComfyUI 缓存。关闭时行为与之前完全一致。
+- 选 `无`（大腿靴）时输出与最初的目标句式逐字一致；选真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶时会多一句材质质感句，所以提示词会变长，这是为了让模型真正画出区别。PVC 不追加额外句，只把既有句子改写成透明塑胶靴方向（`transparent plastic PVC` + `transparent PVC` + 透视感描述）；和 `透明靴` 类型叠加时不会出现重复的 `transparent transparent`。`玻璃` 贴靴子前的形容词自带 `transparent`，和 `透明靴` 叠加时同样会自动去掉多余的 `transparent`。
+- `骑士靴` 改成“大腿靴 + 骑士靴特征”的写法：主体是 `thigh-high riding boots`、`from thigh to toe`，并写明 `The shafts are thigh-high and reach the upper thighs`；骑士靴特征固定为 `a round toe, a thick chunky sole` 和 `the look of real-world casual riding boots`，全文不出现 knee / knight / armor / medieval 等西幻或及膝词。材质、颜色、外衬照旧生效。`丝绸` 材质已按反馈去掉。
+- 手套材质不是独立选项：`GLOVE_MATERIALS` 直接映射靴子材质，`无` 和 `乳胶` 都是 `thick opaque glossy latex`，其余跟靴子同一个材质并统一加 `thick`（不透明材质再加 `opaque`，玻璃 / PVC 不加 `opaque`）；新加的亚光漆皮手套对应 `thick opaque matte patent leather`。手套句保留颜色、厚实材质、`full-finger`、`fully covering the hands`、`extending past the elbows`，用来同时防止漏指和指甲形状透出。
 - `HUNTER雨靴` 全程只写 `knee-high`、`from knee to toe`、`shafts ... reach the knee`，不含 `thigh`；品牌文案固定为 `visible brand text "HUNTER" on the boot fronts`。材质选其它值时只替换材质词，筒长仍是及膝。
 - 透明靴没有写死 `cptb0` 触发词；如果工作流里挂了 `ClearPointedToeBoots` LoRA，可以在下游拼上触发词。
 - 外衬 `白色毛绒外衬` 会加在第二句句尾 `, featuring white fur cuffs`，和子图里的写法一致。
