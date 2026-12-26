@@ -5,7 +5,7 @@ ComfyUI 自定义节点 —— 提供多个文本输入槽，每个槽可独立�
 > GitHub 仓库：<https://github.com/zijian5278/ComfyUI-MultiTextConcat>
 >
 > 本仓库是一个合集包，包含：
-> `Multi Text Concat`（文本拼接）、`Gilbert 图片混淆`（保存 / 预览）、`👢 踩泥玩耍提示词 (过膝靴/雨靴)`、`👢 靴子手套提示词生成器`。
+> `Multi Text Concat`（文本拼接）、`Gilbert 图片混淆`（保存 / 预览）、`👢 踩泥玩耍提示词 (过膝靴/雨靴)`、`👢 靴子手套提示词生成器`、`😊 角色表情提示词补充 (3女1男)`。
 > 全部为本地纯 Python 节点，不联网、不下载模型，不需要额外 pip 依赖（图片混淆用 ComfyUI 自带的 numpy / torch / Pillow）。
 
 ## 重装系统后重新安装
@@ -20,7 +20,7 @@ git clone https://github.com/zijian5278/ComfyUI-MultiTextConcat.git multi_text_c
 也可以直接下载仓库 ZIP，解压后把文件夹改名为 `multi_text_concat` 放进 `ComfyUI/custom_nodes/`。重启 ComfyUI 即生效，节点位置：
 
 - `text/utils` → Multi Text Concat (可切换文本拼接)
-- `text/prompt` → 👢 踩泥玩耍提示词 (过膝靴/雨靴)、👢 靴子手套提示词生成器
+- `text/prompt` → 👢 踩泥玩耍提示词 (过膝靴/雨靴)、👢 靴子手套提示词生成器、😊 角色表情提示词补充 (3女1男)
 - `image/obfuscate` → 🌀 图片混淆 / 混淆并保存 / 混淆并预览 (Gilbert 2D)
 
 ## 功能
@@ -228,8 +228,9 @@ ComfyUI 自定义节点 —— 一键生成"女角色穿 sleek 过膝长靴 / �
 | `靴子颜色` | COMBO | 🎲 随机 | 带色块的中文颜色列表，或选 `自定义` 填 `自定义靴子颜色` |
 | `靴子材质` | COMBO | 🎲 随机 | 与靴子手套提示词生成器共用材质库：`无` / `真皮` / `绒面` / `玻璃` / `橡胶` / `闪亮漆皮` / `亚光漆皮` / `乳胶` / `PVC`；选随机时从 8 种实际材质里抽（不含 `无`），多人时每人各自随机 |
 | `靴子外衬` | COMBO | 无 | `无` / `白色毛绒外衬`（句尾加 `featuring white fur cuffs`） |
-| `手套` | COMBO | 戴 | `戴` / `不戴`（选随机时 60% 戴）；手套是加厚过肘款，材质跟着对应角色的靴子走（靴子材质为 `无` 时兜底厚亮面乳胶） |
-| `手套颜色` | COMBO | 与靴子同色 | `与靴子同色` / 随机 / 指定 / 自定义 |
+| `手套` | COMBO | 戴 | `戴` / `不戴`（选随机时 60% 戴）；具体写法由 `手套模式` 决定 |
+| `手套模式` | COMBO | 默认 | `默认` = 固定输出你最初给的亮面乳胶手套原句，不带颜色、不跟材质；`跟随材质` = 加厚过肘手套，材质跟着对应角色的靴子走（靴子材质为 `无` 时兜底厚亮面乳胶） |
+| `手套颜色` | COMBO | 与靴子同色 | 只在 `手套模式=跟随材质` 时生效：`与靴子同色` / 随机 / 指定 / 自定义 |
 | `人数` | COMBO | 1 人 | `1 人` / `2 人` / `3 人` / 🎲 随机 |
 | `种族` | COMBO | 🎲 随机 | 人类、精灵、黑暗精灵、恶魔、魅魔、猫娘、提夫林…… |
 | `肤色` | COMBO | 白皙 | 正常肤色：白皙 / 浅肤色 / 中等肤色 / 小麦色 / 橄榄色 / 棕色 / 深肤色 |
@@ -323,7 +324,7 @@ in a schoolyard after the rain, wet running track and muddy puddles, chain-link 
 - 靴子颜色和手套颜色共用同一套色板，`手套颜色` 默认 `与靴子同色`，多人时每人的手套跟她自己的靴子同色。
 - `靴子材质` 默认 🎲 随机，从 真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶 / PVC 八种实际材质里抽（不含 `无`），多人时每人各自随机；想固定就选具体材质，想不指定材质就选 `无`。`靴子外衬` 默认 `无`，选 `白色毛绒外衬` 时句尾加 `, featuring white fur cuffs`。
 - 皮肤只从 7 种正常肤色里挑，默认 `白皙`，种族条目本身不再写死紫皮、绿皮、半透明身体；想还原异色皮肤就把 `肤色` 选 `自定义` 自己填。
-- 手套默认 `戴`，是加厚过肘款：`wearing {颜色}{手套材质} full-finger elbow gloves, fully covering the hands, extending past the elbows.`。材质跟着对应角色的靴子走（靴子材质为 `无` 时兜底 `thick opaque glossy latex`，也就是厚亮面乳胶）；多人各自随机材质时，每人的手套跟随自己的靴子材质，颜色仍按 `手套颜色` 单独控制。不戴就选 `不戴`，那一行直接省略。
+- 手套默认 `戴`。`手套模式` 默认 `默认`：固定输出你最初给的亮面乳胶手套原句 `wearing full-finger latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.`，不带颜色、不跟材质，`手套颜色` 不生效。`手套模式=跟随材质` 时才是加厚过肘款 `wearing {颜色}{手套材质} full-finger elbow gloves, fully covering the hands, extending past the elbows.`：材质跟着对应角色的靴子走（靴子材质为 `无` 时兜底 `thick opaque glossy latex`，也就是厚亮面乳胶）；多人各自随机材质时，每人的手套跟随自己的靴子材质，颜色仍按 `手套颜色` 单独控制。不戴就选 `不戴`，那一行直接省略。
 - 衣服里没有长裤（牛仔裤 / 皮裤 / 工装裤都已删掉），要裤子就 `衣服` 选 `自定义` 填 `自定义衣服`。
 - 背景 19 个，除雨天泥地外还有 `阳光沙滩`、`抽干水的脏泳池`、`雨后学校操场`；沙滩带湿沙和浅泥水坑、操场的跑道带泥水坑，和踩水动作不打架。
 - 靴子还是偏短、或者又出袜子，负面里补 `knee boots, kneehighs, thighhighs, thigh-high socks, stockings`；正面把 `thigh-high` 换成 `thigh`（`自定义衣服` 那类手写场景里）也能压袜子先验。
@@ -344,13 +345,14 @@ in a schoolyard after the rain, wet running track and muddy puddles, chain-link 
 | `颜色` | COMBO | 跟着衣服搭配 | 纯下拉，带色块预览；顺序：跟着衣服搭配 → ⬛ 黑色 → ⬜ 白色 → 其余 26 色。默认不写死颜色，生成 `that match her outfit` |
 | `材质` | COMBO | 无 | `无` / `真皮` / `绒面` / `玻璃` / `橡胶` / `闪亮漆皮` / `亚光漆皮` / `乳胶` / `PVC` |
 | `外衬` | COMBO | 无 | `无` / `白色毛绒外衬`（句尾加 `featuring white fur cuffs`） |
-| `手套` | COMBO | 有 | `有` / `无`；有则附加厚过肘手套句，材质跟着靴子材质走（材质随机时跟着随机结果走；`无` 时兜底厚亮面乳胶） |
+| `手套` | COMBO | 有 | `有` / `无`；选 `无` 不输出手套句，具体写法由 `手套模式` 决定 |
+| `手套模式` | COMBO | 默认 | `默认` = 固定输出你最初给的亮面乳胶手套原句，不跟材质、不带颜色；`跟随材质` = 加厚过肘手套，材质跟着靴子材质走（材质随机时跟着随机结果；`无` 时兜底厚亮面乳胶） |
 | `材质随机` | BOOLEAN | 关 | 放在最底部；打开后每次调用从 8 种具体材质里随机抽一个（不含 `无`），上面的 `材质` 被忽略 |
 
 输出三个 `STRING`：
 
 - **靴子提示词**：两句（雨靴 / HUNTER雨靴 / 透明靴会多一句材质或筒长细节；骑士靴会多一句大腿靴筒长 + 圆头厚底的现实骑行靴风格说明）
-- **手套提示词**：默认（颜色跟着衣服搭配、材质无）为 `wearing matching thick opaque glossy latex full-finger elbow gloves, fully covering the hands, extending past the elbows.`；黑色 + 真皮为 `wearing black thick opaque waxed leather full-finger elbow gloves, fully covering the hands, extending past the elbows.`。在简化句基础上加厚并重新加回 `full-finger`，用 `thick` + `opaque` 增加厚度和不透明度、用 `full-finger` + `fully covering the hands` 明确整只手都被包住；仍然不出现指甲 / 爪子 / 指尖等词。
+- **手套提示词**：`手套模式=默认`（默认值）固定为 `wearing full-finger latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.`，不跟靴子材质和颜色。`手套模式=跟随材质` 时才跟靴子：颜色跟着衣服搭配 + 材质无 -> `wearing matching thick opaque glossy latex full-finger elbow gloves, fully covering the hands, extending past the elbows.`；黑色 + 真皮 -> `wearing black thick opaque waxed leather full-finger elbow gloves, fully covering the hands, extending past the elbows.`。
 - **合并提示词**：靴子 + 手套连成一段，直接喂 CLIPTextEncode
 
 ## 默认输出
@@ -433,11 +435,57 @@ all girl wearing sleek thigh-high riding boots that match her outfit, with a rou
 
 ## 说明
 
-- 颜色、材质、外衬、手套都是互相独立的下拉选项，任意组合都会生成完整句子（5 种靴型 × 9 种材质 × 2 种外衬 × 2 种手套 × 29 种颜色 = 5220 种组合实测通过）。
+- 颜色、材质、外衬、手套、手套模式都是互相独立的下拉选项，任意组合都会生成完整句子（5 种靴型 × 9 种材质 × 2 种外衬 × 2 种手套 × 2 种手套模式 × 29 种颜色 = 10440 种组合实测通过）。
 - `材质随机` 是节点最底部的布尔开关，默认关闭。打开后每次调用从 `真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶 / PVC` 八种里随机抽一个（不含 `无`），`材质` 下拉的值被忽略；`IS_CHANGED` 在开启时返回 `nan`，所以同一套参数反复点队列也会每次重新随机，不会被 ComfyUI 缓存。关闭时行为与之前完全一致。
 - 选 `无`（大腿靴）时输出与最初的目标句式逐字一致；选真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶时会多一句材质质感句，所以提示词会变长，这是为了让模型真正画出区别。PVC 不追加额外句，只把既有句子改写成透明塑胶靴方向（`transparent plastic PVC` + `transparent PVC` + 透视感描述）；和 `透明靴` 类型叠加时不会出现重复的 `transparent transparent`。`玻璃` 贴靴子前的形容词自带 `transparent`，和 `透明靴` 叠加时同样会自动去掉多余的 `transparent`。
 - `骑士靴` 改成“大腿靴 + 骑士靴特征”的写法：主体是 `thigh-high riding boots`、`from thigh to toe`，并写明 `The shafts are thigh-high and reach the upper thighs`；骑士靴特征固定为 `a round toe, a thick chunky sole` 和 `the look of real-world casual riding boots`，全文不出现 knee / knight / armor / medieval 等西幻或及膝词。材质、颜色、外衬照旧生效。`丝绸` 材质已按反馈去掉。
-- 手套材质不是独立选项：`GLOVE_MATERIALS` 直接映射靴子材质，`无` 和 `乳胶` 都是 `thick opaque glossy latex`，其余跟靴子同一个材质并统一加 `thick`（不透明材质再加 `opaque`，玻璃 / PVC 不加 `opaque`）；新加的亚光漆皮手套对应 `thick opaque matte patent leather`。手套句保留颜色、厚实材质、`full-finger`、`fully covering the hands`、`extending past the elbows`，用来同时防止漏指和指甲形状透出。
+- 手套模式：`默认` 固定输出原版亮面乳胶手套句，不跟材质、不带颜色；`跟随材质` 使用 `GLOVE_MATERIALS` 直接映射靴子材质（`无` 和 `乳胶` 都是 `thick opaque glossy latex`，其余跟靴子同一个材质并统一加 `thick`，不透明材质再加 `opaque`，玻璃 / PVC 不加 `opaque`；亚光漆皮手套对应 `thick opaque matte patent leather`）。
 - `HUNTER雨靴` 全程只写 `knee-high`、`from knee to toe`、`shafts ... reach the knee`，不含 `thigh`；品牌文案固定为 `visible brand text "HUNTER" on the boot fronts`。材质选其它值时只替换材质词，筒长仍是及膝。
 - 透明靴没有写死 `cptb0` 触发词；如果工作流里挂了 `ClearPointedToeBoots` LoRA，可以在下游拼上触发词。
 - 外衬 `白色毛绒外衬` 会加在第二句句尾 `, featuring white fur cuffs`，和子图里的写法一致。
+
+
+---
+
+# 😊 角色表情提示词补充 (3女1男)
+
+专门给角色 prompt 补充表情描述的纯文本节点：中文下拉选表情，英文原样输出，不依赖负面提示词，不需要加载模型。
+
+**节点菜单 → text/prompt → 😊 角色表情提示词补充 (3女1男)**
+
+当前保留四组表情提示词（后续再加新条目时，只需往 `expression_prompt.py` 的 `EXPRESSIONS` 里添加）：
+
+| 中文选项 | 输出英文提示词 |
+|---|---|
+| `高冷/漠视/阴沉` | `cold expression, deadpan, emotionless, disdainful look, looking down at viewer, shadow over eyes, glowing blue eyes, expressionless face, indifferent, aloof, slightly parted lips, intimidating gaze` |
+| `狂气/病娇/愉悦` | `manic grin, crazy smile, yandere expression, wide toothy smile, glowing red eyes, sadistic pleasure, malicious smirk, energetic peace sign, looking at viewer, eye shadow, ecstatic, unhinged` |
+| `高傲/鄙夷/厌恶` | `haughty expression, arrogant, contemptuous, disgusted look, looking down at viewer, chin raised, shadow over eyes, narrowed eyes, furrowed brow, wrinkled nose, upper lip curled in disgust, deep frown, downturned mouth, corners of mouth pulled down, mouth twisted into a grimace, gritted teeth in disgust, scowl, aloof` |
+| `魅魔姐姐/邪恶魅惑/爱心眼` | `succubus, mature woman, older sister type, wicked seductive smile, evil alluring grin, heart-shaped pupils, pink hearts in eyes, glowing pink eyes, half-lidded eyes, looking at viewer, flushed cheeks, rosy blush, teasing expression, seductive gaze` |
+
+## 参数
+
+| 参数 | 说明 |
+|---|---|
+| `总开关` | BOOLEAN，默认开。关闭时直接输出空字符串，忽略所有表情选择和随机开关 |
+| `女1表情` / `女2表情` / `女3表情` | 三位女角色各自的表情，中文下拉，默认 `不指定`（不输出这一位） |
+| `女1随机` / `女2随机` / `女3随机` | 每个女角色表情旁的独立开关，默认固定；打开后每次队列从当前四组表情里随机抽一个，忽略左边的下拉值 |
+| `男1表情` | 男角色的表情，同一套中文下拉，默认 `不指定` |
+| `男1随机` | 男角色表情旁的开关，默认固定；打开后每次随机抽一个 |
+
+当前最多 3 名女角色 + 1 名男角色同时输出；不指定则跳过。输出一个 `STRING`：`表情提示词`。
+
+- 每个选中的槽输出一行：`The first girl: <英文提示词原句>`；男角色固定用 `The man: <英文提示词原句>`。
+- **不输出左右侧描述**（如“左侧女性 / 右侧女性”），只输出上面的英文表情提示词本身；槽位用 `The first/second/third girl`、`The man` 标识。
+- 任意随机开关启用且总开关打开时，`IS_CHANGED` 返回 `nan`，保证每次队列重新抽；总开关关闭时不会触发随机。
+- 全部 `不指定` 且没有开启随机时输出空字符串。
+
+## 输出示例
+
+选择：`女1表情=高冷/漠视/阴沉`、`女2表情=狂气/病娇/愉悦`、其他不指定：
+
+```
+The first girl: cold expression, deadpan, emotionless, disdainful look, looking down at viewer, shadow over eyes, glowing blue eyes, expressionless face, indifferent, aloof, slightly parted lips, intimidating gaze
+The second girl: manic grin, crazy smile, yandere expression, wide toothy smile, glowing red eyes, sadistic pleasure, malicious smirk, energetic peace sign, looking at viewer, eye shadow, ecstatic, unhinged
+```
+
+建议把 `表情提示词` 接到 **Multi Text Concat** 或 `StringConcatenate`，放在角色/服装/靴子描述后面一起送进正向提示词。

@@ -11,12 +11,12 @@ Boots & Gloves Prompt - 靴子 + 手套提示词生成器
   - HUNTER雨靴: 及膝筒长 + 靴面 HUNTER 品牌字,高光模压橡胶
   - 透明靴: 子图里的 clear thigh-high boots / transparent PVC + 彩虹折射
   - 骑士靴: 大腿靴筒长 + 现实世界马术/街头风 riding boots 的圆头厚底特征,不写西幻盔甲
-  - 手套:   简化成 "颜色 + 跟靴子同材质 + elbow gloves + 过肘",不写手指/指尖/指甲词
+  - 手套:   默认 = 用户最初给的亮面乳胶手套原句; 跟随材质 = 颜色 + 跟靴子同材质 + elbow gloves + 过肘
 """
 
 import random
 
-from .boot_materials import MATERIALS, RANDOM_MATERIALS, glove_prompt
+from .boot_materials import MATERIALS, ORIGINAL_GLOVE_PROMPT, RANDOM_MATERIALS, glove_prompt
 from .mud_boots_prompt import COLORS
 
 
@@ -49,7 +49,11 @@ class BootsGlovesPrompt:
                 }),
                 "手套": (["有", "无"], {
                     "default": "有",
-                    "tooltip": "是否附带加厚的过肘手套句。手套材质跟着靴子材质走（材质随机时也跟着随机结果走；靴子材质为「无」时手套兜底为厚亮面乳胶）；统一写 thick opaque（玻璃/PVC 只写 thick）+ full-finger + fully covering the hands，不出现指甲词；靴子颜色选「跟着衣服搭配」时手套写 matching。",
+                    "tooltip": "是否附带手套提示词。选「无」时不输出任何手套句，具体写法由「手套模式」决定。",
+                }),
+                "手套模式": (["默认", "跟随材质"], {
+                    "default": "默认",
+                    "tooltip": "默认 = 固定输出你最初给的亮面乳胶手套原句，不跟靴子材质和颜色：wearing full-finger latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.；跟随材质 = 手套材质跟着靴子材质走（材质随机时跟着随机结果；靴子材质为「无」时兜底 thick opaque glossy latex），用加厚 full-finger + fully covering the hands 写法，颜色跟着靴子颜色走（靴子颜色默认跟着衣服搭配时写 matching）。",
                 }),
                 "材质随机": ("BOOLEAN", {
                     "default": False,
@@ -67,7 +71,7 @@ class BootsGlovesPrompt:
     SEARCH_ALIASES = ["boots gloves", "thigh-high boots", "rain boots", "clear boots", "riding boots", "靴子手套", "骑士靴"]
     DESCRIPTION = (
         "靴子 + 手套提示词生成器：可选颜色（默认跟着衣服配色）、材质（无 / 真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶 / PVC，各自带独立纹理与光泽描述）、"
-        "外衬（白色毛绒翻边）和靴型（大腿靴 / 雨靴 / HUNTER雨靴 / 透明靴 / 骑士靴），输出整句英文提示词；手套加厚（thick/opaque/full-finger）并跟随靴子同材质，整只手包覆到过肘。"
+        "外衬（白色毛绒翻边）和靴型（大腿靴 / 雨靴 / HUNTER雨靴 / 透明靴 / 骑士靴），输出整句英文提示词；手套模式可选「默认」（固定输出原版亮面乳胶手套原句）或「跟随材质」（加厚手套并跟随靴子同材质，整只手包覆到过肘）。"
         "底部「材质随机」打开后每次调用随机抽一个材质。"
     )
 
@@ -76,7 +80,7 @@ class BootsGlovesPrompt:
         # 材质随机开着时强制每次队列重新执行,否则 ComfyUI 会缓存上次输出
         return float("nan") if kwargs.get("材质随机") else False
 
-    def generate(self, 靴子类型, 颜色, 材质, 外衬, 手套, 材质随机=False):
+    def generate(self, 靴子类型, 颜色, 材质, 外衬, 手套, 材质随机=False, 手套模式="默认"):
         if 材质随机:
             材质 = random.choice(RANDOM_MATERIALS)
         follows_outfit = 颜色 == FOLLOW_OUTFIT
@@ -148,7 +152,12 @@ class BootsGlovesPrompt:
             second += f" {material['detail']}"
 
         boots = f"{first} {second}"
-        glove_text = glove_prompt(材质, color_word, matching=follows_outfit) if 手套 == "有" else ""
+        if 手套 == "无":
+            glove_text = ""
+        elif 手套模式 == "跟随材质":
+            glove_text = glove_prompt(材质, color_word, matching=follows_outfit)
+        else:
+            glove_text = ORIGINAL_GLOVE_PROMPT
         if glove_text:
             combined = f"{boots} {glove_text[0].upper()}{glove_text[1:]}"
         else:

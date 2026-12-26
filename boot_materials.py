@@ -69,6 +69,12 @@ MATERIALS = {
 # 材质随机时从具体材质里抽,"无"不算材质
 RANDOM_MATERIALS = tuple(name for name in MATERIALS if name != "无")
 
+# 手套模式=原句 时固定输出的原版亮面乳胶手套句
+ORIGINAL_GLOVE_PROMPT = (
+    "wearing full-finger latex elbow gloves, glossy shiny latex "
+    "with strong reflective highlights, extending past the elbows."
+)
+
 # 手套跟靴子同材质: 统一加 thick 强调厚度; 不透明材质再加 opaque, 避免指甲形状透出来
 GLOVE_MATERIALS = {
     "无": "thick opaque glossy latex",

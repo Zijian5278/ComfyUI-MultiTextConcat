@@ -20,7 +20,7 @@ Mud Boots Prompt - 踩泥玩耍图提示词生成器
 
 import random
 
-from .boot_materials import MATERIALS, RANDOM_MATERIALS, glove_prompt
+from .boot_materials import MATERIALS, ORIGINAL_GLOVE_PROMPT, RANDOM_MATERIALS, glove_prompt
 
 
 # ============================================================
@@ -264,11 +264,15 @@ class MudBootsPrompt:
                 ),
                 "手套": _combo(
                     [RANDOM, "戴", "不戴"], "戴",
-                    "是否戴加厚过肘手套。材质跟着每个人的靴子走（靴子材质为「无」时兜底厚亮面乳胶）；统一写 thick opaque（透明材质只写 thick）+ full-finger + fully covering the hands，不出现指甲词。默认戴。",
+                    "是否戴过肘手套。具体写法由「手套模式」决定。默认戴。",
+                ),
+                "手套模式": _combo(
+                    ["默认", "跟随材质"], "默认",
+                    "默认 = 固定输出你最初给的亮面乳胶手套原句，不带颜色、不跟材质：wearing full-finger latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.；跟随材质 = 手套材质跟着每个人的靴子走（靴子材质为「无」时兜底 thick opaque glossy latex），用加厚 full-finger + fully covering the hands 写法，手套颜色由「手套颜色」控制。",
                 ),
                 "手套颜色": _combo(
                     [MATCH_BOOTS, RANDOM] + list(COLORS) + [CUSTOM], MATCH_BOOTS,
-                    "默认跟靴子同色；也可以随机、指定或自定义。",
+                    "只在手套模式为「跟随材质」时生效；默认跟靴子同色，也可以随机、指定或自定义。",
                 ),
                 "人数": _combo(
                     [RANDOM, "1 人", "2 人", "3 人"], "1 人",
@@ -343,7 +347,7 @@ class MudBootsPrompt:
         "踩泥玩耍图提示词生成器：女角色穿 sleek 过膝长靴或带 HUNTER 标签的过膝雨靴，"
         "靴子材质与靴子手套提示词生成器共用（无 / 真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶 / PVC，可随机或指定），并支持白色毛绒外衬。"
         "支持 1~3 人或随机，多人可统一服装或各自随机；颜色、手套、种族、皮肤、衣服、背景、动作、构图都可随机或指定。"
-        "手套是加厚的过肘款，材质跟着对应角色的靴子材质走（靴子无材质时兜底厚亮面乳胶），用 thick / opaque / full-finger / fully covering the hands 强调厚度和整手包覆。"
+        "手套有两种模式：默认 = 固定输出原版亮面乳胶手套原句（不带颜色）；跟随材质 = 手套颜色 + 加厚过肘款，材质跟着对应角色的靴子材质走（靴子无材质时兜底厚亮面乳胶），用 thick / opaque / full-finger / fully covering the hands 强调厚度和整手包覆。"
         "选「使用成品动漫角色」时不生成种族 / 肤色 / 衣服，靴子和手套也不带颜色，只留装备和场景。"
         "皮肤只出正常肤色，背景以下雨 / 泥地为主，另有阳光沙滩、抽干水的脏泳池和雨后学校操场，同一 seed 组合可复现。"
     )
@@ -351,9 +355,10 @@ class MudBootsPrompt:
     def generate(self, 靴子类型, 靴子颜色, 靴子材质, 靴子外衬, 手套, 手套颜色, 人数, 种族, 肤色, 衣服, 多人服装,
                  背景, 动作, 构图, 前缀, 后缀, 种子, 使用成品动漫角色,
                  自定义靴子颜色="", 自定义手套颜色="", 自定义种族="", 自定义肤色="",
-                 自定义衣服="", 自定义背景=""):
+                 自定义衣服="", 自定义背景="", 手套模式="默认"):
         boot_type, boot_color, gloves, glove_color = 靴子类型, 靴子颜色, 手套, 手套颜色
         boot_material, boot_lining = 靴子材质, 靴子外衬
+        glove_mode = 手套模式
         girls, race, skin, clothing, multi_clothing = 人数, 种族, 肤色, 衣服, 多人服装
         background, action, shot = 背景, 动作, 构图
         prefix, suffix, seed = 前缀, 后缀, 种子
@@ -401,15 +406,18 @@ class MudBootsPrompt:
             wear_gloves = gloves_fixed if gloves_fixed is not None else rng.random() < 0.6
             glove_line = ""
             if wear_gloves:
-                if ready_made:
-                    glove_color_text = ""
-                elif glove_color_fixed == MATCH_BOOTS:  # 跟自己的靴子同色
-                    glove_color_text = boot_color_text
-                elif glove_color_fixed is None:
-                    glove_color_text = rng.choice(list(COLORS.values()))
+                if glove_mode == "跟随材质":
+                    if ready_made:
+                        glove_color_text = ""
+                    elif glove_color_fixed == MATCH_BOOTS:  # 跟自己的靴子同色
+                        glove_color_text = boot_color_text
+                    elif glove_color_fixed is None:
+                        glove_color_text = rng.choice(list(COLORS.values()))
+                    else:
+                        glove_color_text = glove_color_fixed
+                    glove_line = glove_prompt(material_name, glove_color_text, matching=not glove_color_text)
                 else:
-                    glove_color_text = glove_color_fixed
-                glove_line = glove_prompt(material_name, glove_color_text, matching=not glove_color_text)
+                    glove_line = ORIGINAL_GLOVE_PROMPT
             action_text = _pick(rng, action, ACTIONS)
             boot_line = _build_boot_line(boot_type_name, boot_color_text, material_name, fur)
             people.append((race_text, skin_text, clothing_text, boot_line, glove_line, action_text))
