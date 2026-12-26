@@ -23,6 +23,10 @@ git clone https://github.com/zijian5278/ComfyUI-MultiTextConcat.git multi_text_c
 - `text/prompt` → 👢 踩泥玩耍提示词 (过膝靴/雨靴)、👢 靴子手套提示词生成器、😊 角色表情提示词补充 (3女1男)
 - `image/obfuscate` → 🌀 图片混淆 / 混淆并保存 / 混淆并预览 (Gilbert 2D)
 
+## 工作流备份
+
+- [图生提示词生图MOSS.json](workflows/图生提示词生图MOSS.json)（2026-12-26 从本机 `ComfyUI/user/default/workflows/` 备份；110 节点 / 136 连线）
+
 ## 功能
 
 - **8 个文本槽**（可在源码 `NUM_SLOTS` 常量修改）
@@ -453,7 +457,7 @@ all girl wearing sleek thigh-high riding boots that match her outfit, with a rou
 
 **节点菜单 → text/prompt → 😊 角色表情提示词补充 (3女1男)**
 
-当前保留四组表情提示词（后续再加新条目时，只需往 `expression_prompt.py` 的 `EXPRESSIONS` 里添加）：
+当前保留五组表情提示词（后续再加新条目时，只需往 `expression_prompt.py` 的 `EXPRESSIONS` 里添加）：
 
 | 中文选项 | 输出英文提示词 |
 |---|---|
@@ -461,6 +465,7 @@ all girl wearing sleek thigh-high riding boots that match her outfit, with a rou
 | `狂气/病娇/愉悦` | `manic grin, crazy smile, yandere expression, wide toothy smile, glowing red eyes, sadistic pleasure, malicious smirk, looking at viewer, eye shadow, ecstatic, unhinged` |
 | `高傲/鄙夷/厌恶` | `haughty expression, arrogant, contemptuous, disgusted look, looking down at viewer, chin raised, shadow over eyes, narrowed eyes, furrowed brow, wrinkled nose, upper lip curled in disgust, deep frown, downturned mouth, corners of mouth pulled down, mouth twisted into a grimace, gritted teeth in disgust, scowl, aloof` |
 | `魅魔姐姐/邪恶魅惑/爱心眼` | `mature woman, older sister type, wicked seductive smile, evil alluring grin, heart-shaped pupils, pink hearts in eyes, glowing pink eyes, half-lidded eyes, looking at viewer, flushed cheeks, rosy blush, teasing expression, seductive gaze` |
+| `羞耻/潮红/失神` | `heavy blush, full-face blush, embarrassed, flustered, shy, one eye closed, half-lidded eyes, teary eyes, pink eyes, small open mouth, panting, drooling, saliva trail, sweatdrops, dazed expression, ecstatic, trembling, overwhelmed, cute` |
 
 ## 参数
 
@@ -468,7 +473,7 @@ all girl wearing sleek thigh-high riding boots that match her outfit, with a rou
 |---|---|
 | `总开关` | BOOLEAN，默认开。关闭时直接输出空字符串，忽略所有表情选择和随机开关 |
 | `女1表情` / `女2表情` / `女3表情` | 三位女角色各自的表情，中文下拉，默认 `不指定`（不输出这一位） |
-| `女1随机` / `女2随机` / `女3随机` | 每个女角色表情旁的独立开关，默认固定；打开后每次队列从当前四组表情里随机抽一个，忽略左边的下拉值 |
+| `女1随机` / `女2随机` / `女3随机` | 每个女角色表情旁的独立开关，默认固定；打开后每次队列从当前五组表情里随机抽一个，忽略左边的下拉值 |
 | `男1表情` | 男角色的表情，同一套中文下拉，默认 `不指定` |
 | `男1随机` | 男角色表情旁的开关，默认固定；打开后每次随机抽一个 |
 

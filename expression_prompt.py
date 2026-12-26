@@ -34,6 +34,11 @@ EXPRESSIONS = {
         "heart-shaped pupils, pink hearts in eyes, glowing pink eyes, half-lidded eyes, "
         "looking at viewer, flushed cheeks, rosy blush, teasing expression, seductive gaze"
     ),
+    "羞耻/潮红/失神": (
+        "heavy blush, full-face blush, embarrassed, flustered, shy, one eye closed, "
+        "half-lidded eyes, teary eyes, pink eyes, small open mouth, panting, drooling, "
+        "saliva trail, sweatdrops, dazed expression, ecstatic, trembling, overwhelmed, cute"
+    ),
 }
 
 
@@ -101,7 +106,7 @@ class ExpressionPromptSupplement:
     SEARCH_ALIASES = ["expression", "facial expression", "emotion", "表情", "表情提示词", "角色表情"]
     DESCRIPTION = (
         "角色表情提示词补充节点：最多 3 名女角色 + 1 名男角色，每个角色从中文下拉选择表情，"
-        "输出对应的英文原句。当前保留四组表情提示词；支持总开关和每个槽独立的随机开关。"
+        "输出对应的英文原句。当前保留五组表情提示词；支持总开关和每个槽独立的随机开关。"
     )
 
     @classmethod
