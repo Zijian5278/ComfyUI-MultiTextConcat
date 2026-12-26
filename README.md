@@ -458,9 +458,9 @@ all girl wearing sleek thigh-high riding boots that match her outfit, with a rou
 | 中文选项 | 输出英文提示词 |
 |---|---|
 | `高冷/漠视/阴沉` | `cold expression, deadpan, emotionless, disdainful look, looking down at viewer, shadow over eyes, glowing blue eyes, expressionless face, indifferent, aloof, slightly parted lips, intimidating gaze` |
-| `狂气/病娇/愉悦` | `manic grin, crazy smile, yandere expression, wide toothy smile, glowing red eyes, sadistic pleasure, malicious smirk, energetic peace sign, looking at viewer, eye shadow, ecstatic, unhinged` |
+| `狂气/病娇/愉悦` | `manic grin, crazy smile, yandere expression, wide toothy smile, glowing red eyes, sadistic pleasure, malicious smirk, looking at viewer, eye shadow, ecstatic, unhinged` |
 | `高傲/鄙夷/厌恶` | `haughty expression, arrogant, contemptuous, disgusted look, looking down at viewer, chin raised, shadow over eyes, narrowed eyes, furrowed brow, wrinkled nose, upper lip curled in disgust, deep frown, downturned mouth, corners of mouth pulled down, mouth twisted into a grimace, gritted teeth in disgust, scowl, aloof` |
-| `魅魔姐姐/邪恶魅惑/爱心眼` | `succubus, mature woman, older sister type, wicked seductive smile, evil alluring grin, heart-shaped pupils, pink hearts in eyes, glowing pink eyes, half-lidded eyes, looking at viewer, flushed cheeks, rosy blush, teasing expression, seductive gaze` |
+| `魅魔姐姐/邪恶魅惑/爱心眼` | `mature woman, older sister type, wicked seductive smile, evil alluring grin, heart-shaped pupils, pink hearts in eyes, glowing pink eyes, half-lidded eyes, looking at viewer, flushed cheeks, rosy blush, teasing expression, seductive gaze` |
 
 ## 参数
 
@@ -485,7 +485,7 @@ all girl wearing sleek thigh-high riding boots that match her outfit, with a rou
 
 ```
 The first girl: cold expression, deadpan, emotionless, disdainful look, looking down at viewer, shadow over eyes, glowing blue eyes, expressionless face, indifferent, aloof, slightly parted lips, intimidating gaze
-The second girl: manic grin, crazy smile, yandere expression, wide toothy smile, glowing red eyes, sadistic pleasure, malicious smirk, energetic peace sign, looking at viewer, eye shadow, ecstatic, unhinged
+The second girl: manic grin, crazy smile, yandere expression, wide toothy smile, glowing red eyes, sadistic pleasure, malicious smirk, looking at viewer, eye shadow, ecstatic, unhinged
 ```
 
 建议把 `表情提示词` 接到 **Multi Text Concat** 或 `StringConcatenate`，放在角色/服装/靴子描述后面一起送进正向提示词。

@@ -20,7 +20,7 @@ EXPRESSIONS = {
     ),
     "狂气/病娇/愉悦": (
         "manic grin, crazy smile, yandere expression, wide toothy smile, glowing red eyes, "
-        "sadistic pleasure, malicious smirk, energetic peace sign, looking at viewer, "
+        "sadistic pleasure, malicious smirk, looking at viewer, "
         "eye shadow, ecstatic, unhinged"
     ),
     "高傲/鄙夷/厌恶": (
@@ -30,7 +30,7 @@ EXPRESSIONS = {
         "mouth twisted into a grimace, gritted teeth in disgust, scowl, aloof"
     ),
     "魅魔姐姐/邪恶魅惑/爱心眼": (
-        "succubus, mature woman, older sister type, wicked seductive smile, evil alluring grin, "
+        "mature woman, older sister type, wicked seductive smile, evil alluring grin, "
         "heart-shaped pupils, pink hearts in eyes, glowing pink eyes, half-lidded eyes, "
         "looking at viewer, flushed cheeks, rosy blush, teasing expression, seductive gaze"
     ),
