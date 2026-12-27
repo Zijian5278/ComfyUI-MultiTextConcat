@@ -355,68 +355,68 @@ in a schoolyard after the rain, wet running track and muddy puddles, chain-link 
 
 输出三个 `STRING`：
 
-- **靴子提示词**：两句（雨靴 / HUNTER雨靴 / 透明靴会多一句材质或筒长细节；骑士靴会多一句大腿靴筒长 + 圆头厚底的现实骑行靴风格说明）
+- **靴子提示词**：两句（雨靴 / HUNTER雨靴 / 透明靴会多一句材质或筒长细节；骑士靴会多一句大腿靴筒长 + 圆头厚底的现实骑行靴风格说明），末尾统一追加 `, no laces, no zippers`
 - **手套提示词**：`手套模式=默认`（默认值）固定为 `wearing full-finger latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.`，不跟靴子材质和颜色。`手套模式=跟随材质` 时才跟靴子：颜色跟着衣服搭配 + 材质无 -> `wearing matching thick opaque glossy latex full-finger elbow gloves, fully covering the hands, extending past the elbows.`；黑色 + 真皮 -> `wearing black thick opaque waxed leather full-finger elbow gloves, fully covering the hands, extending past the elbows.`。
-- **合并提示词**：靴子 + 手套连成一段，直接喂 CLIPTextEncode
+- **合并提示词**：靴子提示词 + 手套提示词连成一段（有手套时在 `no zippers` 后补句号再接手套句），直接喂 CLIPTextEncode
 
 ## 默认输出
 
 ```
-all girl wearing sleek thigh-high boots that match her outfit, with a smooth, uninterrupted surface. The boots are a single continuous material from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners.
+all girl wearing sleek thigh-high boots that match her outfit, with a smooth, uninterrupted surface. The boots are a single continuous material from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners, no laces, no zippers
 ```
 
 指定黑色 + 真皮（材质词紧贴靴子 + 皮革独有质感）：
 
 ```
-all girl wearing sleek black waxed leather thigh-high boots with a soft leather sheen, fine natural grain and a smooth, uninterrupted surface. The boots are a single continuous piece of genuine waxed leather from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The waxed leather has a soft, understated sheen and a fine natural grain.
+all girl wearing sleek black waxed leather thigh-high boots with a soft leather sheen, fine natural grain and a smooth, uninterrupted surface. The boots are a single continuous piece of genuine waxed leather from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The waxed leather has a soft, understated sheen and a fine natural grain, no laces, no zippers
 ```
 
 绒面（soft brushed suede，哑光绒感）：
 
 ```
-all girl wearing sleek black soft brushed suede thigh-high boots with a soft matte finish, a velvety napped texture and a smooth, uninterrupted surface. The boots are a single continuous piece of genuine suede from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The suede has a soft, napped velvet-like surface with a diffused matte sheen and subtle tonal shading.
+all girl wearing sleek black soft brushed suede thigh-high boots with a soft matte finish, a velvety napped texture and a smooth, uninterrupted surface. The boots are a single continuous piece of genuine suede from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The suede has a soft, napped velvet-like surface with a diffused matte sheen and subtle tonal shading, no laces, no zippers
 ```
 
 玻璃（transparent clear glass，透明玻璃 + 折射）：
 
 ```
-all girl wearing sleek transparent clear glass thigh-high boots with a crystal-clear transparent look, crisp glassy reflections and sharp refractions, with a smooth, uninterrupted surface. The boots are a single continuous piece of clear glass from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The transparent glass is hard and smooth, with bright glass reflections, crisp refracted light and subtle rainbow highlights along the edges.
+all girl wearing sleek transparent clear glass thigh-high boots with a crystal-clear transparent look, crisp glassy reflections and sharp refractions, with a smooth, uninterrupted surface. The boots are a single continuous piece of clear glass from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The transparent glass is hard and smooth, with bright glass reflections, crisp refracted light and subtle rainbow highlights along the edges, no laces, no zippers
 ```
 
 指定黑色 + 橡胶（硬质模压一体成型，无拉链无缝合，不写水珠）：
 
 ```
-all girl wearing sleek black glossy molded rubber thigh-high boots with a stiff, thick one-piece construction that holds a straight rigid shaft without any folds, with bright specular highlights and a smooth, uninterrupted surface. The boots are a single continuous piece of hard molded rubber from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The seamless one-piece rubber construction has no seams, no stitches, no zippers, no laces and no visible fasteners; the thick glossy rubber is stiff enough to keep the shaft straight and crease-free, like classic hard molded rain boots.
+all girl wearing sleek black glossy molded rubber thigh-high boots with a stiff, thick one-piece construction that holds a straight rigid shaft without any folds, with bright specular highlights and a smooth, uninterrupted surface. The boots are a single continuous piece of hard molded rubber from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The seamless one-piece rubber construction has no seams, no stitches, no zippers, no laces and no visible fasteners; the thick glossy rubber is stiff enough to keep the shaft straight and crease-free, like classic hard molded rain boots, no laces, no zippers
 ```
 
 雨靴（默认材质无 = 高光模压橡胶 + 光滑亮面）：
 
 ```
-all girl wearing sleek thigh-high rain boots that match her outfit, with a smooth, uninterrupted surface. The boots are a single continuous piece of glossy molded rubber from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The seamless shaft has a wet-look sheen.
+all girl wearing sleek thigh-high rain boots that match her outfit, with a smooth, uninterrupted surface. The boots are a single continuous piece of glossy molded rubber from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The seamless shaft has a wet-look sheen, no laces, no zippers
 ```
 
 HUNTER雨靴（默认 = 及膝筒长 + 高光模压橡胶 + 靴面 HUNTER 品牌字）：
 
 ```
-all girl wearing sleek knee-high rain boots that match her outfit, with a smooth, uninterrupted surface. The boots are a single continuous piece of glossy molded rubber from knee to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The shafts are knee-high and reach the knee, with the visible brand text "HUNTER" on the boot fronts and a glossy wet-look sheen.
+all girl wearing sleek knee-high rain boots that match her outfit, with a smooth, uninterrupted surface. The boots are a single continuous piece of glossy molded rubber from knee to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The shafts are knee-high and reach the knee, with the visible brand text "HUNTER" on the boot fronts and a glossy wet-look sheen, no laces, no zippers
 ```
 
 PVC（塑胶透明靴方向，不追加额外句）：
 
 ```
-all girl wearing sleek black transparent plastic PVC thigh-high boots with a glassy plastic shine, a see-through translucent look and a smooth, uninterrupted surface. The boots are a single continuous piece of transparent PVC from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners.
+all girl wearing sleek black transparent plastic PVC thigh-high boots with a glassy plastic shine, a see-through translucent look and a smooth, uninterrupted surface. The boots are a single continuous piece of transparent PVC from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners, no laces, no zippers
 ```
 
 透明靴（默认 = 透明 PVC + 彩虹折射）：
 
 ```
-all girl wearing sleek transparent thigh-high boots that match her outfit, with a smooth, uninterrupted surface. The boots are a single continuous piece of transparent PVC from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The see-through shaft creates subtle rainbow refractions and sparkling highlights.
+all girl wearing sleek transparent thigh-high boots that match her outfit, with a smooth, uninterrupted surface. The boots are a single continuous piece of transparent PVC from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The see-through shaft creates subtle rainbow refractions and sparkling highlights, no laces, no zippers
 ```
 
 骑士靴（大腿靴筒长 + 现实世界马术/街头风 riding boots 的圆头厚底特征，不是西幻盔甲骑士）：
 
 ```
-all girl wearing sleek thigh-high riding boots that match her outfit, with a round toe, a thick chunky sole and a smooth, uninterrupted surface. The boots are a single continuous material from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The shafts are thigh-high and reach the upper thighs, and the round toe and thick chunky sole give the boots the look of real-world casual riding boots.
+all girl wearing sleek thigh-high riding boots that match her outfit, with a round toe, a thick chunky sole and a smooth, uninterrupted surface. The boots are a single continuous material from thigh to toe, pull-on style, fully enclosing the feet, with no visible fasteners. The shafts are thigh-high and reach the upper thighs, and the round toe and thick chunky sole give the boots the look of real-world casual riding boots, no laces, no zippers
 ```
 
 ## 材质映射
@@ -457,7 +457,7 @@ all girl wearing sleek thigh-high riding boots that match her outfit, with a rou
 
 **节点菜单 → text/prompt → 😊 角色表情提示词补充 (3女1男)**
 
-当前保留五组表情提示词（后续再加新条目时，只需往 `expression_prompt.py` 的 `EXPRESSIONS` 里添加）：
+当前保留十组表情提示词（后续再加新条目时，只需往 `expression_prompt.py` 的 `EXPRESSIONS` 里添加；潮红组固定放在最后）：
 
 | 中文选项 | 输出英文提示词 |
 |---|---|
@@ -465,7 +465,12 @@ all girl wearing sleek thigh-high riding boots that match her outfit, with a rou
 | `狂气/病娇/愉悦` | `manic grin, crazy smile, yandere expression, wide toothy smile, glowing red eyes, sadistic pleasure, malicious smirk, looking at viewer, eye shadow, ecstatic, unhinged` |
 | `高傲/鄙夷/厌恶` | `haughty expression, arrogant, contemptuous, disgusted look, looking down at viewer, chin raised, shadow over eyes, narrowed eyes, furrowed brow, wrinkled nose, upper lip curled in disgust, deep frown, downturned mouth, corners of mouth pulled down, mouth twisted into a grimace, gritted teeth in disgust, scowl, aloof` |
 | `魅魔姐姐/邪恶魅惑/爱心眼` | `mature woman, older sister type, wicked seductive smile, evil alluring grin, heart-shaped pupils, pink hearts in eyes, glowing pink eyes, half-lidded eyes, looking at viewer, flushed cheeks, rosy blush, teasing expression, seductive gaze` |
+| `鼓脸/微怒/埋怨` | `puffed cheeks, pouting lips, small frown, slightly furrowed brows, mildly angry expression, sulky pout, grudging resentful look, half-lidded eyes, downward glance, light blush, grumpy face` |
+| `开怀大笑（睁眼版）` | `hearty laugh, open-mouth laugh, wide toothy smile, wide open eyes, bright sparkling eyes, raised cheeks, raised eyebrows, joyful expression, looking at viewer, lively, cheerful` |
+| `开怀大笑（闭眼版）` | `hearty laugh, open-mouth laugh, wide toothy smile, eyes closed in laughter, curved smiling eyelids, raised cheeks, wrinkled nose, joyful expression, lively, cheerful` |
 | `羞耻/潮红/失神` | `heavy blush, full-face blush, embarrassed, flustered, shy, one eye closed, half-lidded eyes, teary eyes, pink eyes, small open mouth, panting, drooling, saliva trail, sweatdrops, dazed expression, ecstatic, trembling, overwhelmed, cute` |
+| `羞耻/潮红/失神（跳蛋版）` | `heavy blush, full-face blush, embarrassed, flustered, shy, one eye closed, half-lidded eyes, teary eyes, pink eyes, small open mouth, panting, drooling, saliva trail, sweatdrops, dazed expression, ecstatic, trembling, overwhelmed, cute, small wireless remote control held in her hand with her finger pressing the button, intense vibration effect around her hips, strong visible vibration waves and trembling lines around her lower body, love juice flowing down her thighs, glistening clear liquid trailing down her inner thighs` |
+| `羞耻/潮红/失神（假肉棒版）` | `heavy blush, full-face blush, embarrassed, flustered, shy, one eye closed, half-lidded eyes, teary eyes, pink eyes, small open mouth, panting, drooling, saliva trail, sweatdrops, dazed expression, ecstatic, trembling, overwhelmed, cute, deep internal pressure pushing upward inside her, clearly visible rounded bulge just below her navel under the dress, dress stretched taut over the rounded bulge, soft fabric folds radiating around the bulge, strong rhythmic vibration waves under the fabric, visible motion lines around her lower belly, quivering lower abdomen, love juice flowing down her thighs, glistening clear liquid trailing down her inner thighs` |
 
 ## 参数
 
@@ -473,7 +478,7 @@ all girl wearing sleek thigh-high riding boots that match her outfit, with a rou
 |---|---|
 | `总开关` | BOOLEAN，默认开。关闭时直接输出空字符串，忽略所有表情选择和随机开关 |
 | `女1表情` / `女2表情` / `女3表情` | 三位女角色各自的表情，中文下拉，默认 `不指定`（不输出这一位） |
-| `女1随机` / `女2随机` / `女3随机` | 每个女角色表情旁的独立开关，默认固定；打开后每次队列从当前五组表情里随机抽一个，忽略左边的下拉值 |
+| `女1随机` / `女2随机` / `女3随机` | 每个女角色表情旁的独立开关，默认固定；打开后每次队列从当前十组表情里随机抽一个，忽略左边的下拉值 |
 | `男1表情` | 男角色的表情，同一套中文下拉，默认 `不指定` |
 | `男1随机` | 男角色表情旁的开关，默认固定；打开后每次随机抽一个 |
 

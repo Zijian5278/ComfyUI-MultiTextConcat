@@ -12,6 +12,7 @@ import random
 NONE = "不指定"
 
 # 中文选项 -> 英文表情提示词（原样输出，不加左右侧描述和其他前后缀）
+# 潮红组固定放在末尾，以后新增其他表情请加在潮红组前面。
 EXPRESSIONS = {
     "高冷/漠视/阴沉": (
         "cold expression, deadpan, emotionless, disdainful look, looking down at viewer, "
@@ -34,10 +35,42 @@ EXPRESSIONS = {
         "heart-shaped pupils, pink hearts in eyes, glowing pink eyes, half-lidded eyes, "
         "looking at viewer, flushed cheeks, rosy blush, teasing expression, seductive gaze"
     ),
+    "鼓脸/微怒/埋怨": (
+        "puffed cheeks, pouting lips, small frown, slightly furrowed brows, "
+        "mildly angry expression, sulky pout, grudging resentful look, half-lidded eyes, "
+        "downward glance, light blush, grumpy face"
+    ),
+    "开怀大笑（睁眼版）": (
+        "hearty laugh, open-mouth laugh, wide toothy smile, wide open eyes, bright sparkling eyes, "
+        "raised cheeks, raised eyebrows, joyful expression, looking at viewer, lively, cheerful"
+    ),
+    "开怀大笑（闭眼版）": (
+        "hearty laugh, open-mouth laugh, wide toothy smile, eyes closed in laughter, "
+        "curved smiling eyelids, raised cheeks, wrinkled nose, joyful expression, lively, cheerful"
+    ),
     "羞耻/潮红/失神": (
         "heavy blush, full-face blush, embarrassed, flustered, shy, one eye closed, "
         "half-lidded eyes, teary eyes, pink eyes, small open mouth, panting, drooling, "
         "saliva trail, sweatdrops, dazed expression, ecstatic, trembling, overwhelmed, cute"
+    ),
+    "羞耻/潮红/失神（跳蛋版）": (
+        "heavy blush, full-face blush, embarrassed, flustered, shy, one eye closed, "
+        "half-lidded eyes, teary eyes, pink eyes, small open mouth, panting, drooling, "
+        "saliva trail, sweatdrops, dazed expression, ecstatic, trembling, overwhelmed, cute, "
+        "small wireless remote control held in her hand with her finger pressing the button, "
+        "intense vibration effect around her hips, strong visible vibration waves and "
+        "trembling lines around her lower body, love juice flowing down her thighs, "
+        "glistening clear liquid trailing down her inner thighs"
+    ),
+    "羞耻/潮红/失神（假肉棒版）": (
+        "heavy blush, full-face blush, embarrassed, flustered, shy, one eye closed, "
+        "half-lidded eyes, teary eyes, pink eyes, small open mouth, panting, drooling, "
+        "saliva trail, sweatdrops, dazed expression, ecstatic, trembling, overwhelmed, cute, "
+        "deep internal pressure pushing upward inside her, clearly visible rounded bulge just below "
+        "her navel under the dress, dress stretched taut over the rounded bulge, soft fabric folds "
+        "radiating around the bulge, strong rhythmic vibration waves under the fabric, visible motion "
+        "lines around her lower belly, quivering lower abdomen, "
+        "love juice flowing down her thighs, glistening clear liquid trailing down her inner thighs"
     ),
 }
 
@@ -106,7 +139,7 @@ class ExpressionPromptSupplement:
     SEARCH_ALIASES = ["expression", "facial expression", "emotion", "表情", "表情提示词", "角色表情"]
     DESCRIPTION = (
         "角色表情提示词补充节点：最多 3 名女角色 + 1 名男角色，每个角色从中文下拉选择表情，"
-        "输出对应的英文原句。当前保留五组表情提示词；支持总开关和每个槽独立的随机开关。"
+        "输出对应的英文原句。当前保留十组表情提示词；潮红组固定在列表末尾；支持总开关和每个槽独立的随机开关。"
     )
 
     @classmethod

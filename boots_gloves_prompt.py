@@ -151,7 +151,7 @@ class BootsGlovesPrompt:
         if material and material["detail"]:
             second += f" {material['detail']}"
 
-        boots = f"{first} {second}"
+        boots = f"{first} {second}".rstrip(".") + ", no laces, no zippers"
         if 手套 == "无":
             glove_text = ""
         elif 手套模式 == "跟随材质":
@@ -159,7 +159,7 @@ class BootsGlovesPrompt:
         else:
             glove_text = ORIGINAL_GLOVE_PROMPT
         if glove_text:
-            combined = f"{boots} {glove_text[0].upper()}{glove_text[1:]}"
+            combined = f"{boots}. {glove_text[0].upper()}{glove_text[1:]}"
         else:
             combined = boots
         return (boots, glove_text, combined)
