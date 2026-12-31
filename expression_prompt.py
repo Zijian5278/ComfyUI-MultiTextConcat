@@ -11,8 +11,14 @@ import random
 
 NONE = "不指定"
 
+BLUSH_GROUP = (
+    "羞耻/潮红/失神",
+    "羞耻/潮红/失神（跳蛋版）",
+    "羞耻/潮红/失神（假肉棒版）",
+)
+
 # 中文选项 -> 英文表情提示词（原样输出，不加左右侧描述和其他前后缀）
-# 潮红组固定放在末尾，以后新增其他表情请加在潮红组前面。
+# 潮红组固定放在末尾，以后新增其他表情请加在潮红组前面；随机时潮红组权重为其他表情的 1/3。
 EXPRESSIONS = {
     "高冷/漠视/阴沉": (
         "cold expression, deadpan, emotionless, disdainful look, looking down at viewer, "
@@ -20,7 +26,7 @@ EXPRESSIONS = {
         "slightly parted lips, intimidating gaze"
     ),
     "狂气/病娇/愉悦": (
-        "manic grin, crazy smile, yandere expression, wide toothy smile, glowing red eyes, "
+        "manic grin, crazy smile, yandere expression, glowing red eyes, "
         "sadistic pleasure, malicious smirk, looking at viewer, "
         "eye shadow, ecstatic, unhinged"
     ),
@@ -40,13 +46,36 @@ EXPRESSIONS = {
         "mildly angry expression, sulky pout, grudging resentful look, half-lidded eyes, "
         "downward glance, light blush, grumpy face"
     ),
-    "开怀大笑（睁眼版）": (
+    "开怀大笑": (
         "hearty laugh, open-mouth laugh, wide toothy smile, wide open eyes, bright sparkling eyes, "
         "raised cheeks, raised eyebrows, joyful expression, looking at viewer, lively, cheerful"
     ),
-    "开怀大笑（闭眼版）": (
-        "hearty laugh, open-mouth laugh, wide toothy smile, eyes closed in laughter, "
-        "curved smiling eyelids, raised cheeks, wrinkled nose, joyful expression, lively, cheerful"
+    "泪眼/委屈/无措": (
+        "wide open eyes, teary eyes, eyes welling with tears, glistening tears, "
+        "concentric ringed pupils, raised inner eyebrows, furrowed brows, "
+        "heavy blush, full-face blush, rosy cheeks, sweatdrops, sweat beading on her face, "
+        "small wavy mouth, trembling lips, downturned mouth corners, flustered expression, "
+        "distressed look, shocked and overwhelmed, staring at viewer"
+    ),
+    "泪眼/惊惶/颤抖": (
+        "wide open eyes, teary eyes, eyes welling with tears, glistening tears, "
+        "prominent spiral eyes, hypnotic swirling spiral pupils, bold thick spiral pattern "
+        "across both irises, dizzy spiral gaze, raised inner eyebrows, furrowed brows, "
+        "heavy blush, full-face blush, rosy cheeks, sweatdrops, sweat beading on her face, "
+        "small wavy mouth, trembling lips, downturned mouth corners, flustered expression, "
+        "distressed look, shocked and overwhelmed, staring at viewer"
+    ),
+    "冷眼/无语/呆滞": (
+        "jitome, flat upper eyelids, listless eyes, apathetic look, half-closed eyes, "
+        "half-lidded eyes, dead eyes, bored, unimpressed, blank stare, flat expression, "
+        "open mouth, small open mouth, oval mouth, slightly parted lips, relaxed eyebrows, "
+        "light blush, looking at viewer"
+    ),
+    "狂赌之渊/病娇狂气/潮红愉悦": (
+        "glowing red eyes, red eye glow, yandere expression, manic grin, wide open eyes, "
+        "crazy smile, unhinged, heavy blush, flushed face, ecstatic expression, "
+        "euphoric pleasure, sadistic delight, open-mouth laugh, intense gaze, looking at viewer, "
+        "glossy lips"
     ),
     "羞耻/潮红/失神": (
         "heavy blush, full-face blush, embarrassed, flustered, shy, one eye closed, "
@@ -139,7 +168,7 @@ class ExpressionPromptSupplement:
     SEARCH_ALIASES = ["expression", "facial expression", "emotion", "表情", "表情提示词", "角色表情"]
     DESCRIPTION = (
         "角色表情提示词补充节点：最多 3 名女角色 + 1 名男角色，每个角色从中文下拉选择表情，"
-        "输出对应的英文原句。当前保留十组表情提示词；潮红组固定在列表末尾；支持总开关和每个槽独立的随机开关。"
+        "输出对应的英文原句。当前保留十三组表情提示词；潮红组固定在列表末尾，随机权重为其他表情的 1/3；支持总开关和每个槽独立的随机开关。"
     )
 
     @classmethod
@@ -162,7 +191,9 @@ class ExpressionPromptSupplement:
         lines = []
         for subject, choice, randomize in slots:
             if randomize:
-                choice = random.choice(tuple(EXPRESSIONS))
+                keys = tuple(EXPRESSIONS)
+                weights = tuple(1/3 if key in BLUSH_GROUP else 1 for key in keys)
+                choice = random.choices(keys, weights=weights, k=1)[0]
             if choice == NONE:
                 continue
             lines.append(f"{subject}: {EXPRESSIONS[choice]}")

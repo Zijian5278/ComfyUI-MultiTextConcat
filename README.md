@@ -345,19 +345,21 @@ in a schoolyard after the rain, wet running track and muddy puddles, chain-link 
 
 | 参数 | 类型 | 默认 | 说明 |
 |------|------|------|------|
+| `总开关` | BOOLEAN | 开 | 放在最上面；关闭后两个文本输出都返回空字符串，布尔输出为 `False` |
 | `靴子类型` | COMBO | 大腿靴 | `大腿靴` / `雨靴` / `HUNTER雨靴` / `透明靴` / `骑士靴` |
 | `颜色` | COMBO | 跟着衣服搭配 | 纯下拉，带色块预览；顺序：跟着衣服搭配 → ⬛ 黑色 → ⬜ 白色 → 其余 26 色。默认不写死颜色，生成 `that match her outfit` |
 | `材质` | COMBO | 无 | `无` / `真皮` / `绒面` / `玻璃` / `橡胶` / `闪亮漆皮` / `亚光漆皮` / `乳胶` / `PVC` |
 | `外衬` | COMBO | 无 | `无` / `白色毛绒外衬`（句尾加 `featuring white fur cuffs`） |
 | `手套` | COMBO | 有 | `有` / `无`；选 `无` 不输出手套句，具体写法由 `手套模式` 决定 |
 | `手套模式` | COMBO | 默认 | `默认` = 固定输出你最初给的亮面乳胶手套原句，不跟材质、不带颜色；`跟随材质` = 加厚过肘手套，材质跟着靴子材质走（材质随机时跟着随机结果；`无` 时兜底厚亮面乳胶） |
-| `材质随机` | BOOLEAN | 关 | 放在最底部；打开后每次调用从 8 种具体材质里随机抽一个（不含 `无`），上面的 `材质` 被忽略 |
+| `材质随机` | BOOLEAN | 关 | 打开后每次调用从 8 种具体材质里随机抽一个（不含 `无`），上面的 `材质` 被忽略 |
+| `胸部大小` | COMBO | 不指定 | `不指定` / `平胸` / `小胸` / `中等` / `大胸` / `巨乳` / `爆乳`；默认不输出任何胸部相关提示词，选择后只在 `合并提示词` 中追加对应英文：`flat chest` / `small breasts` / `medium breasts` / `large breasts` / `huge breasts` / `gigantic breasts` |
 
-输出三个 `STRING`：
+输出接口（共 3 个）：
 
-- **靴子提示词**：两句（雨靴 / HUNTER雨靴 / 透明靴会多一句材质或筒长细节；骑士靴会多一句大腿靴筒长 + 圆头厚底的现实骑行靴风格说明），末尾统一追加 `, no laces, no zippers`
-- **手套提示词**：`手套模式=默认`（默认值）固定为 `wearing full-finger latex elbow gloves, glossy shiny latex with strong reflective highlights, extending past the elbows.`，不跟靴子材质和颜色。`手套模式=跟随材质` 时才跟靴子：颜色跟着衣服搭配 + 材质无 -> `wearing matching thick opaque glossy latex full-finger elbow gloves, fully covering the hands, extending past the elbows.`；黑色 + 真皮 -> `wearing black thick opaque waxed leather full-finger elbow gloves, fully covering the hands, extending past the elbows.`。
-- **合并提示词**：靴子提示词 + 手套提示词连成一段（有手套时在 `no zippers` 后补句号再接手套句），直接喂 CLIPTextEncode
+- **输出 0 — 靴子提示词 (STRING)**：两句（雨靴 / HUNTER雨靴 / 透明靴会多一句材质或筒长细节；骑士靴会多一句大腿靴筒长 + 圆头厚底的现实骑行靴风格说明），末尾统一追加 `, no laces, no zippers`
+- **输出 1 — 总开关 (BOOLEAN)**：透传输入的总开关状态；总开关打开为 `True`，关闭为 `False`。原来的手套提示词独立输出已移除，这个位置现在是布尔输出
+- **输出 2 — 合并提示词 (STRING)**：靴子提示词 +（可选的胸部大小描述）+ 手套提示词连成一段（有手套时在最后补句号再接手套句），直接喂 CLIPTextEncode。`手套=有` 时手套提示词仍按 `手套模式=默认/跟随材质` 拼进合并结果，只是不再单独输出；`胸部大小=不指定` 时与原来一致；选 `大胸` 且戴手套时示例：`... with no visible fasteners, no laces, no zippers, large breasts. Wearing ...`
 
 ## 默认输出
 
@@ -457,17 +459,20 @@ all girl wearing sleek thigh-high riding boots that match her outfit, with a rou
 
 **节点菜单 → text/prompt → 😊 角色表情提示词补充 (3女1男)**
 
-当前保留十组表情提示词（后续再加新条目时，只需往 `expression_prompt.py` 的 `EXPRESSIONS` 里添加；潮红组固定放在最后）：
+当前保留十三组表情提示词（后续再加新条目时，只需往 `expression_prompt.py` 的 `EXPRESSIONS` 里添加；潮红组固定放在最后，随机权重为其他表情的 1/3）：
 
 | 中文选项 | 输出英文提示词 |
 |---|---|
 | `高冷/漠视/阴沉` | `cold expression, deadpan, emotionless, disdainful look, looking down at viewer, shadow over eyes, glowing blue eyes, expressionless face, indifferent, aloof, slightly parted lips, intimidating gaze` |
-| `狂气/病娇/愉悦` | `manic grin, crazy smile, yandere expression, wide toothy smile, glowing red eyes, sadistic pleasure, malicious smirk, looking at viewer, eye shadow, ecstatic, unhinged` |
+| `狂气/病娇/愉悦` | `manic grin, crazy smile, yandere expression, glowing red eyes, sadistic pleasure, malicious smirk, looking at viewer, eye shadow, ecstatic, unhinged` |
 | `高傲/鄙夷/厌恶` | `haughty expression, arrogant, contemptuous, disgusted look, looking down at viewer, chin raised, shadow over eyes, narrowed eyes, furrowed brow, wrinkled nose, upper lip curled in disgust, deep frown, downturned mouth, corners of mouth pulled down, mouth twisted into a grimace, gritted teeth in disgust, scowl, aloof` |
 | `魅魔姐姐/邪恶魅惑/爱心眼` | `mature woman, older sister type, wicked seductive smile, evil alluring grin, heart-shaped pupils, pink hearts in eyes, glowing pink eyes, half-lidded eyes, looking at viewer, flushed cheeks, rosy blush, teasing expression, seductive gaze` |
 | `鼓脸/微怒/埋怨` | `puffed cheeks, pouting lips, small frown, slightly furrowed brows, mildly angry expression, sulky pout, grudging resentful look, half-lidded eyes, downward glance, light blush, grumpy face` |
-| `开怀大笑（睁眼版）` | `hearty laugh, open-mouth laugh, wide toothy smile, wide open eyes, bright sparkling eyes, raised cheeks, raised eyebrows, joyful expression, looking at viewer, lively, cheerful` |
-| `开怀大笑（闭眼版）` | `hearty laugh, open-mouth laugh, wide toothy smile, eyes closed in laughter, curved smiling eyelids, raised cheeks, wrinkled nose, joyful expression, lively, cheerful` |
+| `开怀大笑` | `hearty laugh, open-mouth laugh, wide toothy smile, wide open eyes, bright sparkling eyes, raised cheeks, raised eyebrows, joyful expression, looking at viewer, lively, cheerful` |
+| `泪眼/委屈/无措` | `wide open eyes, teary eyes, eyes welling with tears, glistening tears, concentric ringed pupils, raised inner eyebrows, furrowed brows, heavy blush, full-face blush, rosy cheeks, sweatdrops, sweat beading on her face, small wavy mouth, trembling lips, downturned mouth corners, flustered expression, distressed look, shocked and overwhelmed, staring at viewer` |
+| `泪眼/惊惶/颤抖` | `wide open eyes, teary eyes, eyes welling with tears, glistening tears, prominent spiral eyes, hypnotic swirling spiral pupils, bold thick spiral pattern across both irises, dizzy spiral gaze, raised inner eyebrows, furrowed brows, heavy blush, full-face blush, rosy cheeks, sweatdrops, sweat beading on her face, small wavy mouth, trembling lips, downturned mouth corners, flustered expression, distressed look, shocked and overwhelmed, staring at viewer` |
+| `冷眼/无语/呆滞` | `jitome, flat upper eyelids, listless eyes, apathetic look, half-closed eyes, half-lidded eyes, dead eyes, bored, unimpressed, blank stare, flat expression, open mouth, small open mouth, oval mouth, slightly parted lips, relaxed eyebrows, light blush, looking at viewer` |
+| `狂赌之渊/病娇狂气/潮红愉悦` | `glowing red eyes, red eye glow, yandere expression, manic grin, wide open eyes, crazy smile, unhinged, heavy blush, flushed face, ecstatic expression, euphoric pleasure, sadistic delight, open-mouth laugh, intense gaze, looking at viewer, glossy lips` |
 | `羞耻/潮红/失神` | `heavy blush, full-face blush, embarrassed, flustered, shy, one eye closed, half-lidded eyes, teary eyes, pink eyes, small open mouth, panting, drooling, saliva trail, sweatdrops, dazed expression, ecstatic, trembling, overwhelmed, cute` |
 | `羞耻/潮红/失神（跳蛋版）` | `heavy blush, full-face blush, embarrassed, flustered, shy, one eye closed, half-lidded eyes, teary eyes, pink eyes, small open mouth, panting, drooling, saliva trail, sweatdrops, dazed expression, ecstatic, trembling, overwhelmed, cute, small wireless remote control held in her hand with her finger pressing the button, intense vibration effect around her hips, strong visible vibration waves and trembling lines around her lower body, love juice flowing down her thighs, glistening clear liquid trailing down her inner thighs` |
 | `羞耻/潮红/失神（假肉棒版）` | `heavy blush, full-face blush, embarrassed, flustered, shy, one eye closed, half-lidded eyes, teary eyes, pink eyes, small open mouth, panting, drooling, saliva trail, sweatdrops, dazed expression, ecstatic, trembling, overwhelmed, cute, deep internal pressure pushing upward inside her, clearly visible rounded bulge just below her navel under the dress, dress stretched taut over the rounded bulge, soft fabric folds radiating around the bulge, strong rhythmic vibration waves under the fabric, visible motion lines around her lower belly, quivering lower abdomen, love juice flowing down her thighs, glistening clear liquid trailing down her inner thighs` |
@@ -478,7 +483,7 @@ all girl wearing sleek thigh-high riding boots that match her outfit, with a rou
 |---|---|
 | `总开关` | BOOLEAN，默认开。关闭时直接输出空字符串，忽略所有表情选择和随机开关 |
 | `女1表情` / `女2表情` / `女3表情` | 三位女角色各自的表情，中文下拉，默认 `不指定`（不输出这一位） |
-| `女1随机` / `女2随机` / `女3随机` | 每个女角色表情旁的独立开关，默认固定；打开后每次队列从当前十组表情里随机抽一个，忽略左边的下拉值 |
+| `女1随机` / `女2随机` / `女3随机` | 每个女角色表情旁的独立开关，默认固定；打开后每次队列从当前十三组表情里随机抽一个，忽略左边的下拉值；3 个潮红表情的各自随机权重为其他表情的 1/3 |
 | `男1表情` | 男角色的表情，同一套中文下拉，默认 `不指定` |
 | `男1随机` | 男角色表情旁的开关，默认固定；打开后每次随机抽一个 |
 

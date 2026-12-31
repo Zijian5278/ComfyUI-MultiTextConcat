@@ -24,6 +24,16 @@ BOOT_TYPES = ("大腿靴", "雨靴", "HUNTER雨靴", "透明靴", "骑士靴")
 
 FOLLOW_OUTFIT = "跟着衣服搭配"
 
+BREAST_SIZES = {
+    "不指定": "",
+    "平胸": "flat chest",
+    "小胸": "small breasts",
+    "中等": "medium breasts",
+    "大胸": "large breasts",
+    "巨乳": "huge breasts",
+    "爆乳": "gigantic breasts",
+}
+
 class BootsGlovesPrompt:
     """靴子 + 手套提示词生成器:靴型 / 颜色 / 材质 / 外衬 / 手套 全部下拉选择。"""
 
@@ -31,6 +41,12 @@ class BootsGlovesPrompt:
     def INPUT_TYPES(cls):
         return {
             "required": {
+                "总开关": ("BOOLEAN", {
+                    "default": True,
+                    "label_on": "开",
+                    "label_off": "关",
+                    "tooltip": "总开关。关闭时靴子、合并两个文本输出返回空字符串，布尔输出为 False。",
+                }),
                 "靴子类型": (list(BOOT_TYPES), {
                     "default": "大腿靴",
                     "tooltip": "大腿靴 = 修身过膝靴；雨靴 = 高光模压橡胶过膝雨靴；HUNTER雨靴 = 及膝筒长、靴面带 HUNTER 品牌字；透明靴 = 透明 PVC 过膝靴；骑士靴 = 大腿靴筒长 + 骑士靴特征（现实马术/街头风的 riding boots，圆头 + 厚底，不是西幻盔甲骑士）。",
@@ -61,26 +77,34 @@ class BootsGlovesPrompt:
                     "label_off": "关闭",
                     "tooltip": "打开后每次调用从 真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶 / PVC 里随机抽一个材质（不含「无」），上面的「材质」选项被忽略。",
                 }),
+                "胸部大小": (list(BREAST_SIZES), {
+                    "default": "不指定",
+                    "tooltip": "默认不指定，不输出任何胸部相关提示词；选择后会在「合并提示词」的靴子和手套之间追加对应英文描述。",
+                }),
             },
         }
 
-    RETURN_TYPES = ("STRING", "STRING", "STRING")
-    RETURN_NAMES = ("靴子提示词", "手套提示词", "合并提示词")
+    RETURN_TYPES = ("STRING", "BOOLEAN", "STRING")
+    RETURN_NAMES = ("靴子提示词", "总开关", "合并提示词")
     FUNCTION = "generate"
     CATEGORY = "text/prompt"
     SEARCH_ALIASES = ["boots gloves", "thigh-high boots", "rain boots", "clear boots", "riding boots", "靴子手套", "骑士靴"]
     DESCRIPTION = (
         "靴子 + 手套提示词生成器：可选颜色（默认跟着衣服配色）、材质（无 / 真皮 / 绒面 / 玻璃 / 橡胶 / 闪亮漆皮 / 亚光漆皮 / 乳胶 / PVC，各自带独立纹理与光泽描述）、"
         "外衬（白色毛绒翻边）和靴型（大腿靴 / 雨靴 / HUNTER雨靴 / 透明靴 / 骑士靴），输出整句英文提示词；手套模式可选「默认」（固定输出原版亮面乳胶手套原句）或「跟随材质」（加厚手套并跟随靴子同材质，整只手包覆到过肘）。"
-        "底部「材质随机」打开后每次调用随机抽一个材质。"
+        "顶部有总开关（关闭时文本输出为空字符串、布尔输出为 False）；已移除独立的手套提示词输出（手套仍会合并进合并提示词）；"
+        "带默认不输出的胸部大小选项（只在合并提示词中追加）。"
     )
 
     @classmethod
     def IS_CHANGED(cls, **kwargs):
         # 材质随机开着时强制每次队列重新执行,否则 ComfyUI 会缓存上次输出
-        return float("nan") if kwargs.get("材质随机") else False
+        return float("nan") if kwargs.get("总开关", True) and kwargs.get("材质随机") else False
 
-    def generate(self, 靴子类型, 颜色, 材质, 外衬, 手套, 材质随机=False, 手套模式="默认"):
+    def generate(self, 靴子类型, 颜色, 材质, 外衬, 手套, 材质随机=False, 手套模式="默认",
+                 总开关=True, 胸部大小="不指定"):
+        if not 总开关:
+            return ("", False, "")
         if 材质随机:
             材质 = random.choice(RANDOM_MATERIALS)
         follows_outfit = 颜色 == FOLLOW_OUTFIT
@@ -158,11 +182,13 @@ class BootsGlovesPrompt:
             glove_text = glove_prompt(材质, color_word, matching=follows_outfit)
         else:
             glove_text = ORIGINAL_GLOVE_PROMPT
+        combined = boots
+        breast_text = BREAST_SIZES[胸部大小]
+        if breast_text:
+            combined += f", {breast_text}"
         if glove_text:
-            combined = f"{boots}. {glove_text[0].upper()}{glove_text[1:]}"
-        else:
-            combined = boots
-        return (boots, glove_text, combined)
+            combined += f". {glove_text[0].upper()}{glove_text[1:]}"
+        return (boots, True, combined)
 
 
 NODE_CLASS_MAPPINGS = {
